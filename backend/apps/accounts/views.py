@@ -233,7 +233,13 @@ def login_view(request):
 
 def staff_login_view(request, portal_role: str):
     """Dedicated unlisted extension sign-in page for /teacher/, /admin/, and /headmistress/."""
-    meta = STAFF_PORTAL_META[portal_role]
+    meta = {
+        **STAFF_PORTAL_META[portal_role],
+        "requires_2fa_note": (
+            STAFF_PORTAL_META[portal_role]["requires_2fa_note"]
+            and getattr(settings, "ENFORCE_MANDATORY_2FA", True)
+        ),
+    }
     base_domain = settings.PORTAL_BASE_DOMAIN
     expected_host = f"{portal_role}.{base_domain}"
     current_host = (urlsplit(f"//{request.get_host()}").hostname or "").lower()

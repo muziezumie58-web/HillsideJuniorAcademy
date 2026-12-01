@@ -31,6 +31,8 @@ services:
       DB_ENGINE: postgresql
       DB_HOST: db
       DB_PORT: "5432"
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-True}
+      ENFORCE_MANDATORY_2FA: ${ENFORCE_MANDATORY_2FA:-False}
     volumes:
       - static_volume:/app/backend/staticfiles
       - media_volume:/app/backend/media

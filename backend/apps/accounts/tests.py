@@ -5,6 +5,7 @@ import tempfile
 
 import pyotp
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
 from django.core.signing import TimestampSigner
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
@@ -338,3 +339,28 @@ class Phase0SecurityAndAuthTests(TestCase):
                 client.get(reverse(dashboard_name), HTTP_HOST=host).status_code,
                 200,
             )
+
+    @override_settings(
+        ENFORCE_MANDATORY_2FA=False,
+        PORTAL_SUBDOMAINS_ENABLED=False,
+    )
+    def test_seeded_portal_credentials_login_without_mandatory_2fa(self):
+        """All 4 seeded portal accounts sign directly into their dashboards when ENFORCE_MANDATORY_2FA=False."""
+        call_command("seed_phase0", reset_passwords=True)
+
+        seeded_portals = [
+            ("accounts:login", "parent@hillsidejunior.ac.zw", "HillsideParent#2026", "school:parent_dashboard"),
+            ("teacher_login", "teacher@hillsidejunior.ac.zw", "HillsideTeach#2026", "school:teacher_dashboard"),
+            ("admin_login", "admin@hillsidejunior.ac.zw", "HillsideAdmin#2026", "school:admin_dashboard"),
+            ("headmistress_login", "headmistress@hillsidejunior.ac.zw", "HillsideHead#2026", "school:headmistress_dashboard"),
+        ]
+        for login_url_name, email, password, dashboard_url_name in seeded_portals:
+            portal_client = Client()
+            resp = portal_client.post(
+                reverse(login_url_name),
+                {"email": email, "password": password},
+                follow=True,
+            )
+            self.assertEqual(resp.status_code, 200)
+            self.assertEqual(resp.request["PATH_INFO"], reverse(dashboard_url_name))
+

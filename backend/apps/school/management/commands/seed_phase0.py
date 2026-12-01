@@ -29,7 +29,15 @@ from apps.school.models import (
 class Command(BaseCommand):
     help = "Seed Phase 0 baseline data and demo role accounts for Hillside Junior Academy."
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--reset-passwords",
+            action="store_true",
+            help="Force-sync passwords, active/verified flags, and clear lockouts for the 4 seeded portal accounts.",
+        )
+
     def handle(self, *args, **options):
+        reset_passwords = options.get("reset_passwords", False)
         profile, _ = SchoolProfile.objects.get_or_create(pk=1)
         profile.save()
         self.stdout.write(self.style.SUCCESS(f"SchoolProfile ready: {profile.school_name}"))
@@ -169,15 +177,28 @@ class Command(BaseCommand):
                     "full_name": full_name,
                     "phone": phone,
                     "role": role,
+                    "is_active": True,
                     "email_verified": True,
                     "email_verified_at": timezone.now(),
                     "data_consent_accepted": True,
                     "data_consent_at": timezone.now(),
                 },
             )
-            if was_created:
+            if was_created or reset_passwords:
+                user.role = role
+                user.is_active = True
+                user.email_verified = True
+                if not user.email_verified_at:
+                    user.email_verified_at = timezone.now()
                 user.set_password(password)
                 user.save()
+
+        if reset_passwords:
+            from axes.models import AccessAttempt
+
+            AccessAttempt.objects.filter(
+                username__in=[u[0] for u in demo_users]
+            ).delete()
 
         if not AuditLog.objects.filter(action=AuditLog.Action.SYSTEM_SEED).exists():
             log_audit_event(

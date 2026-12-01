@@ -8,6 +8,7 @@ import secrets
 import uuid
 
 import pyotp
+from django.conf import settings
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.contrib.auth.hashers import check_password, make_password
 from django.contrib.auth.models import PermissionsMixin
@@ -116,7 +117,9 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     @property
     def requires_2fa(self) -> bool:
-        """2FA is mandatory for Admin, Headmistress, and platform superusers."""
+        """2FA is mandatory for Admin, Headmistress, and platform superusers unless disabled via env."""
+        if not getattr(settings, "ENFORCE_MANDATORY_2FA", True):
+            return False
         return self.role in {self.Role.ADMIN, self.Role.HEADMISTRESS} or self.is_superuser
 
     @property

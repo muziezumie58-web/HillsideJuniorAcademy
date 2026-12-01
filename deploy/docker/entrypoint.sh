@@ -37,6 +37,47 @@ PY
 echo "[entrypoint] Applying database migrations..."
 python manage.py migrate --noinput
 
+case "$(printf '%s' "${SEED_DEMO_DATA:-false}" | tr '[:upper:]' '[:lower:]')" in
+    1|true|yes|on)
+        python - <<'PY'
+import os
+import django
+
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.prod")
+django.setup()
+
+from django.core.management import call_command
+from apps.accounts.models import User
+from apps.cms.models import CmsPage
+from apps.students.models import Student
+
+portal_emails = [
+    "parent@hillsidejunior.ac.zw",
+    "teacher@hillsidejunior.ac.zw",
+    "admin@hillsidejunior.ac.zw",
+    "headmistress@hillsidejunior.ac.zw",
+]
+missing_accounts = User.objects.filter(email__in=portal_emails).count() < len(portal_emails)
+force_reset = os.environ.get("RESET_DEMO_PASSWORDS", "").strip().lower() in {"1", "true", "yes", "on"}
+
+if missing_accounts or force_reset:
+    print("[entrypoint] Seeding/syncing 4 portal role accounts & passwords (Phase 0)...")
+    call_command("seed_phase0", reset_passwords=True)
+else:
+    call_command("seed_phase0")
+
+if not CmsPage.objects.exists():
+    print("[entrypoint] Seeding public website & CMS content (Phase 1)...")
+    call_command("seed_phase1")
+
+if not Student.objects.exists():
+    print("[entrypoint] Seeding classes, students, attendance & reports (Phases 2 & 3)...")
+    call_command("seed_phase2")
+    call_command("seed_phase3")
+PY
+        ;;
+esac
+
 echo "[entrypoint] Collecting static files..."
 python manage.py collectstatic --noinput
 

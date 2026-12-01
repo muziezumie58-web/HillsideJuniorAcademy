@@ -206,6 +206,9 @@ LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "accounts:dashboard_redirect"
 LOGOUT_REDIRECT_URL = "public_home"
 
+# Mandatory TOTP 2FA for Admin, Headmistress & superusers (set False only during demo/testing)
+ENFORCE_MANDATORY_2FA = env_bool("ENFORCE_MANDATORY_2FA", True)
+
 # Login rate limiting & lockout (django-axes)
 AXES_FAILURE_LIMIT = 5
 AXES_COOLOFF_TIME = 0.25  # 15 minutes
