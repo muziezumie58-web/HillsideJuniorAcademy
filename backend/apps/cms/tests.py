@@ -79,6 +79,14 @@ class Phase1PublicAndCmsTests(TestCase):
             resp = self.client.get(url)
             self.assertEqual(resp.status_code, 200, f"Expected 200 for {url}, got {resp.status_code}")
 
+    def test_public_pages_show_current_location_and_phone(self):
+        for url in ("/", reverse("cms:contact"), reverse("cms:admissions")):
+            response = self.client.get(url)
+            self.assertContains(response, "Hillside area, Bulawayo, Zimbabwe")
+            self.assertContains(response, "+263 78 230 9696")
+        self.assertContains(self.client.get("/"), "• Location:")
+        self.assertContains(self.client.get("/"), "• Phone:")
+
     def test_ics_calendar_export_format(self):
         ev = SchoolEvent.objects.first()
         resp = self.client.get(reverse("cms:event_ics", kwargs={"slug": ev.slug}))

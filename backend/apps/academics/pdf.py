@@ -127,11 +127,11 @@ def generate_report_card_pdf(term_report: TermReport) -> bytes:
     school_info = [
         Paragraph(profile.school_name.upper(), style_title),
         Paragraph(
-            f"{profile.motto} &middot; {profile.address}, {profile.city}, {profile.country}",
+            f"{profile.motto} &middot; Location: {profile.address}, {profile.city}, {profile.country}",
             style_subtitle,
         ),
         Paragraph(
-            f"Tel: {profile.phone_primary} &middot; Email: {profile.email}",
+            f"Phone: {profile.phone_primary} &middot; Email: {profile.email}",
             style_subtitle,
         ),
     ]

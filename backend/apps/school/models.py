@@ -23,11 +23,11 @@ class SchoolProfile(models.Model):
     )
     address = models.CharField(
         max_length=255,
-        default="14 Hillside Road, Hillside, Harare",
+        default="Hillside area",
     )
-    city = models.CharField(max_length=80, default="Harare")
+    city = models.CharField(max_length=80, default="Bulawayo")
     country = models.CharField(max_length=80, default="Zimbabwe")
-    phone_primary = models.CharField(max_length=40, default="+263 24 274 1120")
+    phone_primary = models.CharField(max_length=40, default="+263 78 230 9696")
     phone_whatsapp = models.CharField(max_length=40, default="+263 77 412 8890")
     email = models.EmailField(default="admissions@hillsidejunior.ac.zw")
     office_hours = models.CharField(
