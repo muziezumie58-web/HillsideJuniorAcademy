@@ -5,6 +5,7 @@ Shared across development and production environments. Environment-specific
 overrides live in dev.py and prod.py.
 """
 
+import ipaddress
 import os
 import sys
 from pathlib import Path
@@ -54,6 +55,15 @@ CSRF_TRUSTED_ORIGINS = env_list(
     ["http://localhost:3000", "http://127.0.0.1:3000"],
 )
 
+def _is_ip_address(host: str) -> bool:
+    """Return True when host is an IPv4 or IPv6 literal rather than a domain."""
+    try:
+        ipaddress.ip_address(host)
+        return True
+    except ValueError:
+        return False
+
+
 SITE_BASE_URL = os.environ.get("SITE_BASE_URL", "http://localhost:3000").rstrip("/")
 portal_site_host = urlsplit(SITE_BASE_URL).hostname or "localhost"
 if portal_site_host.startswith("www."):
@@ -62,15 +72,21 @@ PORTAL_BASE_DOMAIN = os.environ.get(
     "HILLSIDE_PORTAL_BASE_DOMAIN",
     portal_site_host,
 ).lower()
-PORTAL_SUBDOMAINS_ENABLED = env_bool(
-    "HILLSIDE_PORTAL_SUBDOMAINS_ENABLED",
-    DEBUG or bool(os.environ.get("HILLSIDE_PORTAL_BASE_DOMAIN")),
+_portal_domain_is_ip = _is_ip_address(PORTAL_BASE_DOMAIN)
+PORTAL_SUBDOMAINS_ENABLED = (
+    False
+    if _portal_domain_is_ip
+    else env_bool(
+        "HILLSIDE_PORTAL_SUBDOMAINS_ENABLED",
+        DEBUG or bool(os.environ.get("HILLSIDE_PORTAL_BASE_DOMAIN")),
+    )
 )
-ALLOWED_HOSTS = list(dict.fromkeys([*ALLOWED_HOSTS, f".{PORTAL_BASE_DOMAIN}"]))
-portal_scheme = urlsplit(SITE_BASE_URL).scheme or "https"
-CSRF_TRUSTED_ORIGINS = list(
-    dict.fromkeys([*CSRF_TRUSTED_ORIGINS, f"{portal_scheme}://*.{PORTAL_BASE_DOMAIN}"])
-)
+if not _portal_domain_is_ip:
+    ALLOWED_HOSTS = list(dict.fromkeys([*ALLOWED_HOSTS, f".{PORTAL_BASE_DOMAIN}"]))
+    portal_scheme = urlsplit(SITE_BASE_URL).scheme or "https"
+    CSRF_TRUSTED_ORIGINS = list(
+        dict.fromkeys([*CSRF_TRUSTED_ORIGINS, f"{portal_scheme}://*.{PORTAL_BASE_DOMAIN}"])
+    )
 ADMIN_URL_PATH = os.environ.get("ADMIN_URL_PATH", "platform-owner-vault/").lstrip("/")
 if not ADMIN_URL_PATH.endswith("/"):
     ADMIN_URL_PATH += "/"
