@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if cms_page and cms_page.meta_title %}{{ cms_page.meta_title }}{% else %}Academics &amp; Curriculum — {{ school_profile.school_name }}{% endif %}{% endblock %}
+{% block meta_description %}{% if cms_page and cms_page.meta_description %}{{ cms_page.meta_description }}{% endif %}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="kicker mb-1">Curriculum &amp; Learning</p>
+    <h1>{{ cms_page.title|default:"Academics & Curriculum" }}</h1>
+    <p class="hero-lead mb-0">{{ cms_page.subtitle|default:"Structured learning from Grade 1 through Grade 7." }}</p>
+  </div>
+</section>
+
+<nav class="subnav-strip" aria-label="Academics sections">
+  <div class="container">
+    <div class="subnav-list">
+      <a href="{% url 'cms:academics' %}" class="subnav-link is-active">Primary Curriculum (Grades 1 – 7)</a>
+      <a href="{% url 'cms:high_school' %}" class="subnav-link">Coming Soon: Hillside High School</a>
+    </div>
+  </div>
+</nav>
+
+{% include "public/includes/cms_blocks.html" %}
+
+<section class="section">
+  <div class="container">
+    <h2>Grades Offered &amp; Class Capacities</h2>
+    <p class="muted-text prose-block">
+      Small class sizes ensure every child receives consistent reading, numeracy, and pastoral guidance throughout all three Zimbabwe school terms.
+    </p>
+    <div class="table-wrap mt-2">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Grade Level</th>
+            <th>Stage</th>
+            <th class="tabular-nums">Max Class Size</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for grade in active_grades %}
+            <tr>
+              <td><strong>{{ grade.name }}</strong></td>
+              <td>{{ grade.get_stage_display }}</td>
+              <td class="tabular-nums">{{ grade.capacity }} learners</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="3" class="muted-text">Grades are configured by school administration.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section section-muted">
+  <div class="container">
+    <h2>Subjects &amp; Learning Areas</h2>
+    <div class="grid-3 mt-2">
+      {% for subject in subjects %}
+        <div class="card">
+          <p class="meta-line mb-1 font-mono">{{ subject.code }}</p>
+          <h3 class="card-title mb-0">{{ subject.name }}</h3>
+          <p class="muted-text mb-0 mt-1">{{ subject.get_stage_display }} Programme</p>
+        </div>
+      {% empty %}
+        <p class="muted-text">Subject syllabus details will appear shortly.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid-3">
+      <article class="card">
+        <h2 class="card-title">Assessment &amp; Reporting</h2>
+        <p class="muted-text mb-0">
+          Continuous classroom checks, mid-term progress reviews, and end-of-term assessments culminate in official termly PDF report cards published to parents with teacher remarks.
+        </p>
+      </article>
+      <article class="card">
+        <h2 class="card-title">Co-Curricular Clubs &amp; Sport</h2>
+        <p class="muted-text mb-0">
+          Athletics, soccer, netball, choir, chess, environmental club, and reading circles build teamwork, physical health, and joyful curiosity outside class hours.
+        </p>
+      </article>
+      <article class="card">
+        <h2 class="card-title">Learning Support</h2>
+        <p class="muted-text mb-0">
+          Early phonics and numeracy screening identifies learners who need quiet small-group reinforcement or extension work before gaps appear.
+        </p>
+      </article>
+    </div>
+
+    <div class="card-muted flex-between mt-4">
+      <div class="prose-block">
+        <h2>{{ school_profile.high_school_teaser_title }}</h2>
+        <p class="muted-text mb-0">{{ school_profile.high_school_teaser_summary }}</p>
+      </div>
+      <a href="{% url 'cms:high_school' %}" class="btn btn-primary">Explore High School Pathway</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

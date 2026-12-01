@@ -1,0 +1,47 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Payroll{% endblock %}
+
+{% block portal_body %}
+<div class="flex-between mb-3">
+  <div>
+    <p class="kicker">Confidential · Administration</p>
+    <h2 class="mb-0">Payroll Runs</h2>
+  </div>
+  <div class="flex-row">
+    <a href="{% url 'staff:staff_list' %}" class="btn btn-secondary">Staff Records</a>
+    <a href="{% url 'staff:payroll_create' %}" class="btn btn-primary">Create Payroll Run</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Period</th>
+          <th>Currency</th>
+          <th>Employees</th>
+          <th>Net Payroll</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for run in payroll_runs %}
+          <tr>
+            <td>{{ run.year }}-{{ run.month|stringformat:"02d" }}</td>
+            <td>{{ run.currency }}</td>
+            <td>{{ run.items.count }}</td>
+            <td>{{ run.currency }} {{ run.total_net_pay|floatformat:2 }}</td>
+            <td>{{ run.get_status_display }}</td>
+            <td><a href="{% url 'staff:payroll_run_detail' run.pk %}" class="btn btn-secondary btn-sm">Open</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="muted-text">No payroll runs have been created.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

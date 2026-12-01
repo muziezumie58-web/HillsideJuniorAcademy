@@ -1,0 +1,17 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Compose Notification{% endblock %}
+{% block portal_body %}
+<div class="card" style="max-width:760px">
+  <h2 class="card-title">Compose Notification</h2>
+  <p class="muted-text">Email sends through the configured email backend. SMS and WhatsApp use the matching API endpoint in backend/.env; unconfigured channels are recorded as skipped.</p>
+  <form method="post" class="form-stack">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="flex-row">
+      <button type="submit" class="btn btn-primary">Send Notification</button>
+      <a href="{% url 'notifications:list' %}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

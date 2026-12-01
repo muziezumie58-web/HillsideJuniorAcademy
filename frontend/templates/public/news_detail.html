@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ post.title }} — {{ school_profile.school_name }}{% endblock %}
+{% block meta_description %}{{ post.summary }}{% endblock %}
+{% block og_title %}{{ post.title }}{% endblock %}
+{% block og_description %}{{ post.summary }}{% endblock %}
+
+{% block extra_head %}
+  {% if post.image_url %}
+    <meta property="og:image" content="{{ post.image_url }}">
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="meta-line mb-1">
+      <a href="{% url 'cms:news_list' %}" class="nav-link">&larr; Back to News &amp; Notices</a>
+      <span aria-hidden="true">&middot;</span>
+      <span>{{ post.get_category_display }}</span>
+      <span aria-hidden="true">&middot;</span>
+      <time datetime="{{ post.published_at|date:'Y-m-d' }}">{{ post.published_at|date:"d M Y" }}</time>
+    </p>
+    <h1>{{ post.title }}</h1>
+    <p class="hero-lead mb-0">{{ post.summary }}</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    {% if post.image_url %}
+      <div class="hero-media mb-3">
+        <img src="{{ post.image_url }}" alt="{{ post.title }}">
+      </div>
+    {% endif %}
+
+    <div class="prose-block">
+      <p>{{ post.body|linebreaksbr }}</p>
+    </div>
+
+    <div class="card-muted mt-4 flex-between">
+      <div>
+        <strong>Share this notice</strong>
+        <p class="muted-text mb-0">Send directly to parents or family groups.</p>
+      </div>
+      <div class="flex-row">
+        <a
+          href="https://wa.me/?text={{ post.title|urlencode }}%20{{ share_url|urlencode }}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-secondary btn-sm"
+        >Share on WhatsApp</a>
+        <a
+          href="https://www.facebook.com/sharer/sharer.php?u={{ share_url|urlencode }}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-secondary btn-sm"
+        >Share on Facebook</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if related_posts %}
+<section class="section section-muted">
+  <div class="container">
+    <h2>More School News</h2>
+    <div class="grid-3 mt-2">
+      {% for item in related_posts %}
+        <article class="card">
+          <p class="meta-line mb-1">{{ item.published_at|date:"d M Y" }}</p>
+          <h3 class="card-title"><a href="{{ item.get_absolute_url }}">{{ item.title }}</a></h3>
+          <p class="muted-text mb-0">{{ item.summary|truncatewords:20 }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

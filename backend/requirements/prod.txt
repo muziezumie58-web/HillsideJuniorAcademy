@@ -1,0 +1,4 @@
+-r base.txt
+gunicorn==27.0.1
+# PostgreSQL driver required by the production settings:
+psycopg[binary]==3.3.9

@@ -1,0 +1,28 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Invoices{% endblock %}
+{% block portal_body %}
+<div class="flex-between mb-2">
+  <div><h2 class="mb-0">Invoices</h2><p class="muted-text mb-0">Term fees and outstanding balances.</p></div>
+  <a href="{% url 'finance:invoice_create' %}" class="btn btn-primary btn-sm">Create Invoice</a>
+</div>
+<div class="card table-wrap">
+  <table class="data-table">
+    <thead><tr><th>Reference</th><th>Learner</th><th>Due</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for invoice in invoices %}
+        <tr>
+          <td><a class="nav-link" href="{{ invoice.get_absolute_url }}">{{ invoice.reference_number }}</a></td>
+          <td>{{ invoice.student.full_name }}</td>
+          <td class="tabular-nums">{{ invoice.currency }} {{ invoice.base_amount }}</td>
+          <td class="tabular-nums">{{ invoice.currency }} {{ invoice.amount_paid }}</td>
+          <td class="tabular-nums">{{ invoice.currency }} {{ invoice.amount_due }}</td>
+          <td><span class="status-text {% if invoice.status == 'paid' %}status-green{% else %}status-amber{% endif %}">{{ invoice.get_status_display }}</span></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="muted-text">No invoices issued.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

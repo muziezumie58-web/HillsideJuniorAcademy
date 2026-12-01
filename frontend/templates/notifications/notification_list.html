@@ -1,0 +1,41 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Notifications{% endblock %}
+{% block portal_body %}
+<div class="flex-between mb-2">
+  <div><h2 class="mb-0">Notifications</h2><p class="muted-text mb-0">Email, SMS, and WhatsApp dispatch history.</p></div>
+  <a href="{% url 'notifications:compose' %}" class="btn btn-primary btn-sm">Compose Notification</a>
+</div>
+<div class="card table-wrap">
+  <table class="data-table">
+    <thead><tr><th>Created</th><th>Channel</th><th>Recipient</th><th>Subject</th><th>Status</th><th>Attempts</th><th>Delivery detail</th><th></th></tr></thead>
+    <tbody>
+      {% for notification in notifications %}
+        <tr>
+          <td>{{ notification.created_at|date:"d M Y, H:i" }}</td>
+          <td>{{ notification.get_channel_display }}</td>
+          <td>{{ notification.recipient_email|default:notification.recipient_phone|default:"-" }}</td>
+          <td>{{ notification.subject|default:"-" }}</td>
+          <td>
+            <span class="status-text {% if notification.status == 'sent' %}status-green{% elif notification.status == 'failed' %}status-red{% else %}status-amber{% endif %}">
+              {{ notification.get_status_display }}
+            </span>
+          </td>
+          <td>{{ notification.attempts }}</td>
+          <td>{{ notification.error_message|default:"—" }}</td>
+          <td>
+            {% if notification.status == 'failed' or notification.status == 'skipped' %}
+              <form method="post" action="{% url 'notifications:retry' notification.pk %}">
+                {% csrf_token %}
+                <button class="btn btn-secondary btn-sm" type="submit">Retry</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="8" class="muted-text">No notifications have been created.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

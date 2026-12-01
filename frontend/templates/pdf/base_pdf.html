@@ -1,0 +1,48 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block pdf_title %}{{ school_profile.school_name }}{% endblock %}</title>
+  <style>
+    @page { size: A4; margin: 18mm; }
+    body { font-family: Helvetica, Arial, sans-serif; color: #111111; font-size: 11pt; line-height: 1.45; }
+    .pdf-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #111111; padding-bottom: 12px; margin-bottom: 18px; }
+    .pdf-brand { display: flex; align-items: center; gap: 12px; }
+    .pdf-logo { width: 56px; height: 56px; }
+    .pdf-stamp-box { margin-top: 28px; display: flex; justify-content: flex-end; }
+    .pdf-stamp { width: 110px; height: 110px; opacity: 0.9; }
+    .pdf-footer { margin-top: 24px; border-top: 1px solid #E3E6E8; padding-top: 8px; font-size: 9pt; color: #6B7280; }
+  </style>
+  {% block pdf_styles %}{% endblock %}
+</head>
+<body>
+  <header class="pdf-header">
+    <div class="pdf-brand">
+      <img src="{% static 'images/logo bg.png' %}" alt="{{ school_profile.school_name }}" class="pdf-logo">
+      <div>
+        <h1 style="margin:0; font-size:16pt;">{{ school_profile.school_name }}</h1>
+        <p style="margin:2px 0 0; font-size:9pt; color:#374151;">{{ school_profile.address }}, {{ school_profile.city }} &middot; {{ school_profile.phone_primary }}</p>
+      </div>
+    </div>
+    <div style="text-align:right; font-size:9pt; color:#374151;">
+      {% block pdf_doc_meta %}{% endblock %}
+    </div>
+  </header>
+
+  <main>
+    {% block pdf_body %}{% endblock %}
+  </main>
+
+  <div class="pdf-stamp-box">
+    <div style="text-align:center;">
+      <img src="{% static 'images/stamp.png' %}" alt="Official School Stamp" class="pdf-stamp">
+      <div style="font-size:8pt; color:#6B7280;">Official School Stamp</div>
+    </div>
+  </div>
+
+  <footer class="pdf-footer">
+    {{ school_profile.school_name }} &middot; {{ school_profile.email }} &middot; {{ school_profile.motto }}
+  </footer>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Create Payroll Run{% endblock %}
+
+{% block portal_body %}
+<div class="card" style="max-width: 620px;">
+  <p class="kicker">Staff &amp; Payroll</p>
+  <h2>Create a Draft Payroll Run</h2>
+  <p class="muted-text">Choose a period and currency. Add staff payslips, review totals, then approve the run to release payslips.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <div class="form-group mt-2">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <div class="flex-row mt-3">
+      <button type="submit" class="btn btn-primary">Create Draft</button>
+      <a href="{% url 'staff:payroll_list' %}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

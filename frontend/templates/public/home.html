@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if cms_page and cms_page.meta_title %}{{ cms_page.meta_title }}{% else %}{{ school_profile.school_name }} — {{ school_profile.city }}, {{ school_profile.country }}{% endif %}{% endblock %}
+{% block meta_description %}{% if cms_page and cms_page.meta_description %}{{ cms_page.meta_description }}{% else %}{{ school_profile.tagline }}{% endif %}{% endblock %}
+{% block og_title %}{% if cms_page and cms_page.meta_title %}{{ cms_page.meta_title }}{% else %}{{ school_profile.school_name }}{% endif %}{% endblock %}
+{% block og_description %}{% if cms_page and cms_page.meta_description %}{{ cms_page.meta_description }}{% else %}{{ school_profile.tagline }}{% endif %}{% endblock %}
+
+{% block extra_head %}
+  {% if schema_jsonld %}
+    <script type="application/ld+json">{{ schema_jsonld|safe }}</script>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="hero-section hero-fullbleed">
+  <img
+    src="{% static 'images/hero_campus.webp' %}"
+    alt=""
+    aria-hidden="true"
+    class="hero-bg-img"
+    data-hero-slides="{% static 'images/hero_campus.webp' %}|{% static 'images/bg 1.jpg' %}|{% static 'images/bg2.jpg' %}"
+    width="1280"
+    height="853"
+  >
+  <div class="hero-scrim" aria-hidden="true"></div>
+  <div class="container hero-overlay-content">
+    <div class="hero-copy">
+      {% if cms_page and cms_page.blocks.all %}
+        {% with first_block=cms_page.blocks.all.0 %}
+          <p class="kicker">{{ school_profile.city }}, {{ school_profile.country }} &middot; {{ school_profile.motto }}</p>
+          <h1>{{ first_block.heading|default:"A calm, caring foundation from Grade 1 to Grade 7." }}</h1>
+          <p class="hero-lead">{{ first_block.body|default:school_profile.tagline }}</p>
+        {% endwith %}
+      {% else %}
+        <p class="kicker">{{ school_profile.city }}, {{ school_profile.country }} &middot; {{ school_profile.motto }}</p>
+        <h1>A calm, caring foundation from Grade 1 to Grade 7.</h1>
+        <p class="hero-lead">{{ school_profile.tagline }}</p>
+      {% endif %}
+
+      <div class="hero-cta-row">
+        <a href="{% url 'cms:admissions' %}#apply" class="btn btn-primary">Apply Now</a>
+        {% if request.user.is_authenticated %}
+          <a href="{% url 'accounts:dashboard_redirect' %}" class="btn btn-secondary">Open My Portal</a>
+        {% else %}
+          <a href="{% url 'accounts:login' %}" class="btn btn-secondary">Parent Login</a>
+        {% endif %}
+      </div>
+
+      <div class="hero-meta-line">
+        <span>Grades 1 – 7</span>
+        <span aria-hidden="true">&middot;</span>
+        <span>Small Classes (Max 24)</span>
+        <span aria-hidden="true">&middot;</span>
+        <a href="{% url 'cms:admissions' %}#tour">Book a School Tour</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-muted" aria-labelledby="highlights-heading">
+  <div class="container">
+    <h2 id="highlights-heading">Why Families Trust Hillside</h2>
+    <div class="grid-4 mt-2">
+      <article class="card">
+        <span class="trust-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </span>
+        <h3 class="card-title">Small Class Sizes</h3>
+        <p class="muted-text mb-0">Classes across Grades 1 to 7 are capped at 24 learners so every child is known by name and supported individually.</p>
+      </article>
+      <article class="card">
+        <span class="trust-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"></path>
+          </svg>
+        </span>
+        <h3 class="card-title">Caring Teachers</h3>
+        <p class="muted-text mb-0">Qualified, vetted educators focused on literacy, numeracy, gentle discipline, and close parent communication.</p>
+      </article>
+      <article class="card">
+        <span class="trust-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"></path>
+            <path d="M8 7h8M8 11h8"></path>
+          </svg>
+        </span>
+        <h3 class="card-title">Strong Academic Results</h3>
+        <p class="muted-text mb-0">Structured 3-term assessment preparing confident Grade 7 graduates for leading Zimbabwean high schools.</p>
+      </article>
+      <article class="card">
+        <span class="trust-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+        </span>
+        <h3 class="card-title">Safe, Calm Campus</h3>
+        <p class="muted-text mb-0">A welcoming campus with bright classrooms, a reading library, ICT lab, and shaded play areas.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+{% if cms_page %}
+  {% for block in cms_page.blocks.all %}
+    {% if block.is_active and forloop.counter > 2 %}
+      <section class="section section-muted">
+        <div class="container">
+          <div class="card">
+            {% if block.subheading %}<p class="kicker mb-1">{{ block.subheading }}</p>{% endif %}
+            {% if block.heading %}<h2>{{ block.heading }}</h2>{% endif %}
+            {% if block.body %}<p class="prose-block">{{ block.body|linebreaksbr }}</p>{% endif %}
+            {% if block.cta_label and block.cta_url %}
+              <a href="{{ block.cta_url }}" class="btn btn-secondary">{{ block.cta_label }}</a>
+            {% endif %}
+          </div>
+        </div>
+      </section>
+    {% endif %}
+  {% endfor %}
+{% endif %}
+
+<section class="section section-muted" aria-labelledby="news-events-heading">
+  <div class="container">
+    <div class="flex-between mb-2">
+      <h2 id="news-events-heading" class="mb-0">Latest News &amp; Notices</h2>
+      <a href="{% url 'cms:news_list' %}" class="nav-link">All News &rarr;</a>
+    </div>
+    <div class="grid-3">
+      {% for post in latest_news %}
+        <article class="card home-content-card">
+          <p class="meta-line mb-1">
+            <span>{{ post.get_category_display }}</span>
+            <span aria-hidden="true">&middot;</span>
+            <time datetime="{{ post.published_at|date:'Y-m-d' }}">{{ post.published_at|date:"d M Y" }}</time>
+          </p>
+          <h3 class="card-title"><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h3>
+          <p class="muted-text mb-1">{{ post.summary }}</p>
+          <a href="{{ post.get_absolute_url }}" class="nav-link">Read notice &rarr;</a>
+        </article>
+      {% empty %}
+        <p class="muted-text home-empty-state">No public notices posted yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="upcoming-events-heading">
+  <div class="container">
+    <div class="flex-between mb-2">
+      <h2 id="upcoming-events-heading" class="mb-0">Upcoming Events</h2>
+      <a href="{% url 'cms:events_calendar' %}" class="nav-link">Full Calendar &rarr;</a>
+    </div>
+    <div class="grid-2">
+      {% for ev in upcoming_events %}
+        <article class="card home-content-card">
+          <p class="meta-line mb-1">
+            <time datetime="{{ ev.start_datetime|date:'c' }}">{{ ev.start_datetime|date:"D, d M Y · H:i" }}</time>
+            <span aria-hidden="true">&middot;</span>
+            <span>{{ ev.location }}</span>
+          </p>
+          <h3 class="card-title">{{ ev.title }}</h3>
+          <p class="muted-text mb-1">{{ ev.description|truncatewords:22 }}</p>
+          <a href="{% url 'cms:event_ics' ev.slug %}" class="btn btn-secondary btn-sm home-card-action">Add to Calendar (.ics)</a>
+        </article>
+      {% empty %}
+        <p class="muted-text home-empty-state">Upcoming term events will be published shortly.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="gallery-preview-heading">
+  <div class="container">
+    <div class="flex-between mb-2">
+      <div>
+        <h2 id="gallery-preview-heading" class="mb-0">Campus Life Gallery</h2>
+        <p class="muted-text mb-0">Moments from classrooms, library time, and sports mornings.</p>
+      </div>
+      <a href="{% url 'cms:gallery_list' %}" class="btn btn-secondary btn-sm">View Full Gallery</a>
+    </div>
+    <div class="grid-3 mt-2">
+      {% for album in gallery_preview %}
+        <article class="media-card">
+          <div class="media-thumb">
+            {% if album.cover_url %}
+              <img src="{{ album.cover_url }}" alt="{{ album.title }}" loading="lazy">
+            {% else %}
+              <div class="media-fallback">Photo Album</div>
+            {% endif %}
+          </div>
+          <div class="media-card-body">
+            <p class="meta-line mb-0">
+              <time datetime="{{ album.event_date|date:'Y-m-d' }}">{{ album.event_date|date:"d M Y" }}</time>
+              <span aria-hidden="true">&middot;</span>
+              <span>{{ album.photos.count }} photo{{ album.photos.count|pluralize }}</span>
+            </p>
+            <h3 class="card-title mb-0"><a href="{{ album.get_absolute_url }}">{{ album.title }}</a></h3>
+            <p class="muted-text mb-0">{{ album.description|truncatewords:16 }}</p>
+          </div>
+        </article>
+      {% empty %}
+        <p class="muted-text">Albums will appear here soon.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-muted" aria-labelledby="testimonials-heading">
+  <div class="container">
+    <div class="flex-between mb-2">
+      <h2 id="testimonials-heading" class="mb-0">What Hillside Families Say</h2>
+      <a href="{% url 'cms:testimonials' %}" class="nav-link">All Testimonials &rarr;</a>
+    </div>
+    <div class="grid-3 mt-2">
+      {% for item in testimonials %}
+        <blockquote class="card mb-0">
+          <p>“{{ item.quote }}”</p>
+          <footer class="meta-line">
+            <strong>{{ item.author_name }}</strong>
+            <span aria-hidden="true">&middot;</span>
+            <span>{{ item.relationship }}</span>
+          </footer>
+        </blockquote>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="high-school-heading">
+  <div class="container">
+    <div class="card-muted flex-between">
+      <div class="prose-block">
+        <p class="kicker mb-1">Looking Ahead</p>
+        <h2 id="high-school-heading">{{ school_profile.high_school_teaser_title }}</h2>
+        <p class="mb-0">{{ school_profile.high_school_teaser_summary }}</p>
+      </div>
+      <a href="{% url 'cms:high_school' %}" class="btn btn-primary">Join High School Waitlist</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-muted" aria-labelledby="newsletter-strip-heading">
+  <div class="container">
+    <div class="grid-2">
+      <div>
+        <h2 id="newsletter-strip-heading">Stay Informed Every Term</h2>
+        <p class="muted-text">
+          Subscribe to receive term dates, school newsletters, and admissions notices via double opt-in email.
+          Or explore past PDF newsletters in our archive.
+        </p>
+        <div class="flex-row mt-2">
+          <a href="{% url 'newsletter:archive' %}" class="btn btn-secondary btn-sm">Browse Newsletter Archive</a>
+          <a href="{% url 'cms:admissions' %}" class="btn btn-primary btn-sm">Admissions &amp; Fees</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <form method="post" action="{% url 'newsletter:subscribe' %}" class="form-stack" data-prevent-double-submit>
+          {% csrf_token %}
+          {{ newsletter_form.website_url }}
+          <div class="form-group">
+            <label for="{{ newsletter_form.name.id_for_label }}" class="form-label">Parent / Guardian Name</label>
+            {{ newsletter_form.name }}
+          </div>
+          <div class="form-group">
+            <label for="{{ newsletter_form.email.id_for_label }}" class="form-label">Email Address</label>
+            {{ newsletter_form.email }}
+          </div>
+          <label class="checkbox-row">
+            {{ newsletter_form.consent_recorded }}
+            <span>{{ newsletter_form.consent_recorded.label }}</span>
+          </label>
+          <button type="submit" class="btn btn-primary">Subscribe to Newsletter</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

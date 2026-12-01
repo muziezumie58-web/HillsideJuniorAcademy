@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Downloads &amp; Forms — {{ school_profile.school_name }}{% endblock %}
+{% block meta_description %}Download admission forms, uniform lists, stationery lists, term calendars, fee structures, and school policies.{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="kicker mb-1">Parent Documents</p>
+    <h1>Downloads &amp; Forms</h1>
+    <p class="hero-lead mb-0">Official PDF checklists, application forms, fee schedules, and safeguarding policies.</p>
+  </div>
+</section>
+
+<nav class="subnav-strip" aria-label="News and Downloads sections">
+  <div class="container">
+    <div class="subnav-list">
+      <a href="{% url 'cms:news_list' %}" class="subnav-link">News &amp; Notices</a>
+      <a href="{% url 'cms:events_calendar' %}" class="subnav-link">Events &amp; Term Calendar</a>
+      <a href="{% url 'newsletter:archive' %}" class="subnav-link">Newsletter Archive</a>
+      <a href="{% url 'cms:downloads' %}" class="subnav-link is-active">Downloads &amp; Forms</a>
+    </div>
+  </div>
+</nav>
+
+<section class="section">
+  <div class="container">
+    <div class="filter-tabs mb-3" role="navigation" aria-label="Filter downloads by category">
+      <a href="{% url 'cms:downloads' %}" class="filter-tab {% if not selected_category %}is-active{% endif %}">All Documents</a>
+      {% for key, label in categories %}
+        <a href="?category={{ key }}" class="filter-tab {% if selected_category == key %}is-active{% endif %}">{{ label }}</a>
+      {% endfor %}
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Document Title</th>
+            <th>Category</th>
+            <th>Summary</th>
+            <th>Download</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for doc in documents %}
+            <tr>
+              <td><strong>{{ doc.title }}</strong></td>
+              <td>{{ doc.get_category_display }}</td>
+              <td class="muted-text">{{ doc.description|default:"Official school PDF" }}</td>
+              <td>
+                {% if doc.file_url %}
+                  <a href="{{ doc.file_url }}" class="btn btn-secondary btn-sm" download>Download</a>
+                {% else %}
+                  <span class="muted-text">Office copy</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="muted-text">No documents found in this category.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if newsletters %}
+      <div class="mt-4">
+        <div class="flex-between mb-2">
+          <h2 class="mb-0">Recent School Newsletters</h2>
+          <a href="{% url 'newsletter:archive' %}" class="nav-link">Full Archive &rarr;</a>
+        </div>
+        <div class="grid-3">
+          {% for issue in newsletters %}
+            <article class="card">
+              <p class="meta-line mb-1">{{ issue.issue_date|date:"d M Y" }}</p>
+              <h3 class="card-title">{{ issue.title }}</h3>
+              <p class="muted-text mb-2">{{ issue.summary|truncatewords:16 }}</p>
+              {% if issue.pdf_url %}
+                <a href="{{ issue.pdf_url }}" class="btn btn-secondary btn-sm" download>Download PDF</a>
+              {% endif %}
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Parent Portal{% endblock %}
+
+{% block portal_body %}
+<div class="flex-between mb-3">
+  <div>
+    <h2 class="mb-0">My Linked Children</h2>
+    <p class="muted-text mb-0">View class placements, medical/allergy records, photo consent, and emergency contacts.</p>
+  </div>
+  <a href="{% url 'students:parent_link_child' %}" class="btn btn-primary">Link Another Child</a>
+</div>
+
+{% if child_links %}
+  <div class="grid-2 mb-3">
+    {% for link in child_links %}
+      {% with student=link.student %}
+        <article class="card">
+          <div class="flex-between mb-2">
+            <div>
+              <p class="kicker mb-1">{{ student.student_number }}</p>
+              <h3 class="card-title mb-0">{{ student.full_name }}</h3>
+            </div>
+            {% if student.enrollment_status == 'active' %}
+              <span class="status-text status-green">{{ student.get_enrollment_status_display }}</span>
+            {% else %}
+              <span class="status-text status-amber">{{ student.get_enrollment_status_display }}</span>
+            {% endif %}
+          </div>
+
+          <p class="muted-text mb-2">
+            {% if student.current_class %}
+              <strong>Class:</strong> {{ student.current_class.name }} ({{ student.current_class.grade_level.name }})
+              {% if student.current_class.class_teacher %}
+                &middot; <strong>Teacher:</strong> {{ student.current_class.class_teacher.full_name }}
+              {% endif %}
+            {% else %}
+              <strong>Class:</strong> Awaiting class placement
+            {% endif %}
+          </p>
+
+          <div class="flex-between mt-2">
+            <div class="flex-row">
+              {% if student.has_medical_alert %}
+                <span class="status-text status-amber">Medical Alert Noted</span>
+              {% endif %}
+              {% if link.latest_released_report %}
+                <span class="status-text status-green">{{ link.latest_released_report.term.name }} Report Ready</span>
+              {% endif %}
+            </div>
+            <div class="flex-row">
+              <a href="{% url 'attendance:parent_child_attendance' student.public_id %}" class="btn btn-secondary btn-sm">Attendance</a>
+              <a href="{% url 'academics:parent_child_academics' student.public_id %}" class="btn btn-primary btn-sm">Report Cards</a>
+              <a href="{% url 'students:parent_child_detail' student.public_id %}" class="btn btn-secondary btn-sm">Profile</a>
+            </div>
+          </div>
+        </article>
+      {% endwith %}
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card mb-3">
+    <h3 class="card-title">No Children Linked Yet</h3>
+    <p class="muted-text">Enter the one-time linking code provided by the Hillside office to connect your child's profile.</p>
+    <form method="post" action="{% url 'students:parent_link_child' %}" class="filter-bar">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="id_link_code" class="form-label">One-Time School Link Code</label>
+        {{ link_form.link_code }}
+      </div>
+      <button type="submit" class="btn btn-primary">Link Child</button>
+    </form>
+  </div>
+{% endif %}
+
+<div class="grid-2">
+  <div class="card">
+    <h2 class="card-title">School Fees &amp; Receipts</h2>
+    <p class="muted-text">View each linked child's USD or ZiG fee balances and downloadable payment receipts.</p>
+    {% if child_links %}
+      <div class="flex-row mt-2">
+        {% for link in child_links %}
+          {% if link.can_view_finance %}
+            <a href="{% url 'finance:student_fee_balance' link.student.pk %}" class="btn btn-secondary btn-sm">Fees — {{ link.student.preferred_name|default:link.student.first_name }}</a>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <span class="status-text status-amber">Link a child to view fees</span>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">Account Security</h2>
+    <p class="muted-text">Your email is verified and your parent account is protected. You can optionally enable an authenticator app for extra security.</p>
+    <a href="{% url 'accounts:profile' %}" class="btn btn-secondary btn-sm">Manage Security</a>
+  </div>
+</div>
+{% endblock %}

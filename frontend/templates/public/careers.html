@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Careers &amp; Vacancies — {{ school_profile.school_name }}{% endblock %}
+{% block meta_description %}Teaching and school support vacancies at Hillside Junior Academy.{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="kicker mb-1">Join Our Faculty</p>
+    <h1>Careers &amp; Vacancies</h1>
+    <p class="hero-lead mb-0">We look for qualified, warm-hearted educators and staff committed to child safeguarding and high academic care.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="form-stack">
+      {% for job in vacancies %}
+        <article class="card">
+          <div class="flex-between mb-1">
+            <div>
+              <p class="meta-line mb-1">
+                <span>{{ job.department }}</span>
+                <span aria-hidden="true">&middot;</span>
+                <span>{{ job.employment_type }}</span>
+                <span aria-hidden="true">&middot;</span>
+                <span>Closes {{ job.closing_date|date:"d M Y" }}</span>
+              </p>
+              <h2 class="card-title mb-0">{{ job.title }}</h2>
+            </div>
+            <span class="status-text status-green">{{ job.get_status_display }}</span>
+          </div>
+          <p class="mt-2">{{ job.summary }}</p>
+          <p class="muted-text"><strong>Requirements:</strong> {{ job.requirements }}</p>
+          <a href="mailto:{{ job.application_email }}?subject={{ job.title|urlencode }}" class="btn btn-primary btn-sm">
+            Apply by Email ({{ job.application_email }})
+          </a>
+        </article>
+      {% empty %}
+        <div class="card">
+          <h2>No Current Open Positions</h2>
+          <p class="muted-text mb-0">
+            There are no open vacancies at the moment, though qualified primary teachers may send an introductory CV to
+            <a href="mailto:careers@example.org">careers@example.org</a>.
+          </p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

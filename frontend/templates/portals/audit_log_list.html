@@ -1,0 +1,79 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Audit Log{% endblock %}
+
+{% block portal_body %}
+<div class="card mb-3">
+  <div class="flex-between mb-2">
+    <div>
+      <h2 class="mb-0">Append-Only Audit Trail</h2>
+      <p class="muted-text mb-0">Immutable record of authentication, permissions, academic, and financial actions.</p>
+    </div>
+  </div>
+
+  <form method="get" action="{% url 'audit:log_list' %}" class="filter-bar mt-2">
+    <div class="form-group">
+      <label for="audit-action-filter" class="form-label">Action</label>
+      <select id="audit-action-filter" name="action" class="form-select">
+        <option value="">All Actions</option>
+        {% for value, label in action_choices %}
+          <option value="{{ value }}" {% if selected_action == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="audit-search-input" class="form-label">Search</label>
+      <input type="search" id="audit-search-input" name="q" value="{{ search_query }}" placeholder="Email, summary, IP..." class="form-input">
+    </div>
+    <button type="submit" class="btn btn-primary">Filter</button>
+    {% if selected_action or search_query %}
+      <a href="{% url 'audit:log_list' %}" class="btn btn-secondary">Clear</a>
+    {% endif %}
+  </form>
+</div>
+
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Timestamp</th>
+        <th>Action</th>
+        <th>Actor</th>
+        <th>Role</th>
+        <th>Target</th>
+        <th>Summary</th>
+        <th>IP Address</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in page_obj %}
+        <tr>
+          <td class="tabular-nums">{{ log.created_at|date:"Y-m-d H:i:s" }}</td>
+          <td>{{ log.get_action_display }}</td>
+          <td>{{ log.actor_email|default:"anonymous" }}</td>
+          <td>{{ log.actor_role|default:"—" }}</td>
+          <td class="font-mono">{{ log.target_model|default:"—" }}</td>
+          <td>{{ log.summary }}</td>
+          <td class="font-mono">{{ log.ip_address|default:"—" }}</td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="7" class="muted-text">No audit entries match your filter.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if page_obj.has_other_pages %}
+  <nav class="pagination" aria-label="Audit log pages">
+    {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}&amp;action={{ selected_action }}&amp;q={{ search_query }}" class="btn btn-secondary btn-sm">Previous</a>
+    {% endif %}
+    <span class="muted-text tabular-nums">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}&amp;action={{ selected_action }}&amp;q={{ search_query }}" class="btn btn-secondary btn-sm">Next</a>
+    {% endif %}
+  </nav>
+{% endif %}
+{% endblock %}

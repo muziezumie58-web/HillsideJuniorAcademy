@@ -1,0 +1,99 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Teacher Portal{% endblock %}
+
+{% block portal_body %}
+<div class="grid-3 mb-3">
+  <div class="card">
+    <p class="kicker">My Assigned Classes</p>
+    <p class="stat-value">{{ assigned_classes|length }}</p>
+    <p class="muted-text mb-0">Homeroom &amp; subject classes</p>
+  </div>
+  <div class="card">
+    <p class="kicker">Learners in My Classes</p>
+    <p class="stat-value">{{ total_assigned_students }}</p>
+    <p class="muted-text mb-0">Active learners across assigned streams</p>
+  </div>
+  <div class="card">
+    <p class="kicker">Medical Alerts</p>
+    <p class="stat-value">{{ medical_alerts_count }}</p>
+    <p class="muted-text mb-0">Learners with allergy or health notes</p>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="flex-between mb-2">
+    <h2 class="mb-0">My Assigned Classes</h2>
+    <a href="{% url 'students:teacher_classes' %}" class="btn btn-secondary btn-sm">View All Classes</a>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Class / Stream</th>
+          <th>Grade Level</th>
+          <th>Room</th>
+          <th>Learners</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for sc in assigned_classes %}
+          <tr>
+            <td>
+              <strong>{{ sc.name }}</strong>
+              {% if sc.class_teacher_id == request.user.id %}
+                <br><span class="status-text status-green">Class Teacher</span>
+              {% endif %}
+            </td>
+            <td>{{ sc.grade_level.name }}</td>
+            <td>{{ sc.room_name|default:"—" }}</td>
+            <td class="tabular-nums">{{ sc.active_student_count }} / {{ sc.capacity }}</td>
+            <td>
+              <div class="flex-row">
+                <a href="{% url 'students:teacher_class_roster' sc.public_id %}" class="btn btn-secondary btn-sm">Roster</a>
+                <a href="{% url 'attendance:teacher_register' sc.public_id %}" class="btn btn-secondary btn-sm">Attendance</a>
+                <a href="{% url 'academics:teacher_class_assessments' sc.public_id %}" class="btn btn-primary btn-sm">Marks</a>
+                <a href="{% url 'academics:teacher_class_reports' sc.public_id %}" class="btn btn-secondary btn-sm">Reports</a>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="5" class="muted-text">No classes have been assigned to your account yet.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h2 class="card-title">Curriculum Subjects</h2>
+  <p class="muted-text mb-2">Daily attendance registers, assessment mark entry, and term report card comments are active for your assigned classes.</p>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Subject Name</th>
+          <th>Stage</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for subject in subjects %}
+          <tr>
+            <td class="font-mono">{{ subject.code }}</td>
+            <td>{{ subject.name }}</td>
+            <td>{{ subject.get_stage_display }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="3" class="muted-text">No subjects configured yet.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

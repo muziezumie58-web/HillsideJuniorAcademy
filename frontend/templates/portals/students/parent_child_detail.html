@@ -1,0 +1,126 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}{{ student.full_name }}{% endblock %}
+
+{% block portal_body %}
+<div class="flex-between mb-3">
+  <div>
+    <p class="kicker mb-1">{{ student.student_number }}</p>
+    <h2 class="mb-0">{{ student.full_name }}</h2>
+    <p class="muted-text mb-0">
+      {% if student.current_class %}
+        {{ student.current_class.name }} ({{ student.current_class.grade_level.name }})
+      {% else %}
+        Placement Pending
+      {% endif %}
+      &middot; Born {{ student.date_of_birth|date:"d M Y" }}
+    </p>
+  </div>
+  <div class="flex-row">
+    <a href="{% url 'attendance:parent_child_attendance' student.public_id %}" class="btn btn-secondary btn-sm">Attendance History</a>
+    <a href="{% url 'academics:parent_child_academics' student.public_id %}" class="btn btn-primary btn-sm">Report Cards (PDF)</a>
+    <a href="{% url 'students:parent_children' %}" class="btn btn-secondary btn-sm">All My Children</a>
+  </div>
+</div>
+
+<div class="grid-2 mb-3">
+  <div class="card">
+    <h3 class="card-title">Class &amp; Academic Placement</h3>
+    <dl class="form-stack">
+      <div>
+        <dt class="form-label">Current Class</dt>
+        <dd>{% if student.current_class %}{{ student.current_class.name }} ({{ student.current_class.grade_level.name }}){% else %}Not assigned{% endif %}</dd>
+      </div>
+      <div>
+        <dt class="form-label">Class Teacher</dt>
+        <dd>{% if student.current_class and student.current_class.class_teacher %}{{ student.current_class.class_teacher.full_name }}{% else %}TBA{% endif %}</dd>
+      </div>
+      <div>
+        <dt class="form-label">Enrollment Status</dt>
+        <dd><span class="status-text status-green">{{ student.get_enrollment_status_display }}</span></dd>
+      </div>
+      {% if subject_assignments %}
+        <div>
+          <dt class="form-label">Class Subjects</dt>
+          <dd>
+            {% for sa in subject_assignments %}
+              <div>{{ sa.subject.name }}{% if sa.teacher %} — {{ sa.teacher.full_name }}{% endif %}</div>
+            {% endfor %}
+          </dd>
+        </div>
+      {% endif %}
+    </dl>
+  </div>
+
+  <div class="card">
+    <h3 class="card-title">Health, Medical &amp; Photo Consent</h3>
+    <dl class="form-stack mb-2">
+      <div>
+        <dt class="form-label">Recorded Allergies &amp; Conditions</dt>
+        <dd>{{ student.medical_conditions|default:"None reported" }}</dd>
+      </div>
+      <div>
+        <dt class="form-label">Family Doctor Contact</dt>
+        <dd>{{ student.doctor_contact|default:"Not recorded" }}</dd>
+      </div>
+      <div>
+        <dt class="form-label">Emergency Notes</dt>
+        <dd>{{ student.emergency_notes|default:"—" }}</dd>
+      </div>
+      <div>
+        <dt class="form-label">School Gallery &amp; Newsletter Photo Consent</dt>
+        <dd>
+          {% if student.photo_consent %}
+            <span class="status-text status-green">Consented</span>
+          {% else %}
+            <span class="status-text status-amber">Not Consented</span>
+          {% endif %}
+        </dd>
+      </div>
+    </dl>
+
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="toggle_photo_consent">
+      <button type="submit" class="btn btn-secondary btn-sm">
+        {% if student.photo_consent %}Withdraw Photo Consent{% else %}Grant Photo Consent{% endif %}
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <h3 class="card-title">Emergency &amp; Authorized Pickup Contacts on File</h3>
+  <p class="muted-text">Contact the School Office if you need to add or update authorized pickup contacts or medical details.</p>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Relationship</th>
+          <th>Phone</th>
+          <th>Pickup Authorized</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for g in guardians %}
+          <tr>
+            <td><strong>{{ g.full_name }}</strong></td>
+            <td>{{ g.relationship }}</td>
+            <td>{{ g.phone }}</td>
+            <td>
+              {% if g.pickup_authorized %}
+                <span class="status-text status-green">Yes</span>
+              {% else %}
+                <span class="status-text status-red">No</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="muted-text">No contacts listed yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

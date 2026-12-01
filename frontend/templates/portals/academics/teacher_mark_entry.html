@@ -1,0 +1,92 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Mark Entry — {{ assessment.title }}{% endblock %}
+
+{% block portal_body %}
+<div class="flex-between mb-3">
+  <div>
+    <p class="kicker mb-1">{{ school_class.name }} &middot; {{ assessment.subject.name }} &middot; {{ assessment.term.name }}</p>
+    <h2 class="mb-0">{{ assessment.title }}</h2>
+    <p class="muted-text mb-0">
+      Maximum Score: <strong>{{ assessment.max_score }}</strong> &middot; Weight: <strong>{{ assessment.weight_percentage }}%</strong>
+      {% if assessment.term.marks_locked %}
+        &middot; <span class="status-text status-red">Term Marks Locked</span>
+      {% endif %}
+    </p>
+  </div>
+  <a href="{% url 'academics:teacher_class_assessments' school_class.public_id %}?term={{ assessment.term.public_id }}" class="btn btn-secondary btn-sm">Back to Assessments</a>
+</div>
+
+<div class="card">
+  {% if assessment.term.marks_locked %}
+    <div class="alert alert-warning">
+      <span>Marks for {{ assessment.term.name }} are locked by the School Office and cannot be modified.</span>
+    </div>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    <div class="table-wrap mb-2">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Student No.</th>
+            <th>Learner</th>
+            <th>Score (out of {{ assessment.max_score }})</th>
+            <th>Current %</th>
+            <th>Teacher Remark (optional)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in student_rows %}
+            <tr>
+              <td class="font-mono">{{ row.student.student_number }}</td>
+              <td><strong>{{ row.student.full_name }}</strong></td>
+              <td>
+                <input
+                  type="number"
+                  step="0.5"
+                  min="0"
+                  max="{{ assessment.max_score }}"
+                  name="score_{{ row.student.public_id }}"
+                  value="{{ row.score_value }}"
+                  class="form-input"
+                  aria-label="Score for {{ row.student.full_name }}"
+                  {% if assessment.term.marks_locked %}disabled{% endif %}
+                >
+                {% if row.error %}
+                  <p class="form-errors">{{ row.error }}</p>
+                {% endif %}
+              </td>
+              <td class="tabular-nums">
+                {% if row.mark %}
+                  {{ row.mark.percentage }}%
+                {% else %}
+                  <span class="muted-text">—</span>
+                {% endif %}
+              </td>
+              <td>
+                <input
+                  type="text"
+                  name="remark_{{ row.student.public_id }}"
+                  value="{{ row.remark_value }}"
+                  maxlength="160"
+                  placeholder="Optional subject note"
+                  class="form-input"
+                  aria-label="Remark for {{ row.student.full_name }}"
+                  {% if assessment.term.marks_locked %}disabled{% endif %}
+                >
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="muted-text">No active learners in this class.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if not assessment.term.marks_locked and student_rows %}
+      <button type="submit" class="btn btn-primary">Save All Scores</button>
+    {% endif %}
+  </form>
+</div>
+{% endblock %}

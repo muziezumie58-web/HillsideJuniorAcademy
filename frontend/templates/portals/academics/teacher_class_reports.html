@@ -1,0 +1,137 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Term Reports — {{ school_class.name }}{% endblock %}
+
+{% block portal_body %}
+<div class="flex-between mb-3">
+  <div>
+    <p class="kicker mb-1">{{ school_class.grade_level.name }} &middot; {% if selected_term %}{{ selected_term.name }} ({{ selected_term.academic_year.year }}){% endif %}</p>
+    <h2 class="mb-0">{{ school_class.name }} Term Reports &amp; Comments</h2>
+    <p class="muted-text mb-0">Enter class teacher remarks, conduct &amp; effort ratings, and submit to the Headmistress for review.</p>
+  </div>
+  <div class="flex-row">
+    <form method="get" class="filter-bar">
+      <div class="form-group">
+        <label for="id_term" class="form-label">Term</label>
+        <select id="id_term" name="term" class="form-select">
+          {% for t in terms %}
+            <option value="{{ t.public_id }}" {% if selected_term and selected_term.id == t.id %}selected{% endif %}>{{ t.name }} ({{ t.academic_year.year }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-secondary btn-sm">Switch</button>
+    </form>
+    <a href="{% url 'academics:teacher_class_assessments' school_class.public_id %}{% if selected_term %}?term={{ selected_term.public_id }}{% endif %}" class="btn btn-secondary btn-sm">Assessments</a>
+  </div>
+</div>
+
+<div class="card">
+  {% if selected_term and selected_term.marks_locked %}
+    <div class="alert alert-warning">
+      <span>Marks and reports for {{ selected_term.name }} are locked by the School Office.</span>
+    </div>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    {% if selected_term %}
+      <input type="hidden" name="term" value="{{ selected_term.public_id }}">
+    {% endif %}
+
+    <div class="flex-between mb-2">
+      <p class="muted-text mb-0">Approved or Released reports can still be previewed as PDFs but cannot be overwritten by teachers.</p>
+      {% if selected_term and not selected_term.marks_locked %}
+        <div class="flex-row">
+          <button type="submit" name="submit_action" value="save_draft" class="btn btn-secondary btn-sm">Save Drafts</button>
+          <button type="submit" name="submit_action" value="submit_review" class="btn btn-primary btn-sm">Submit for Headmistress Approval</button>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Learner</th>
+            <th>Avg % / Grade</th>
+            <th>Attendance</th>
+            <th>Conduct &amp; Effort</th>
+            <th>Class Teacher Comment</th>
+            <th>Status &amp; PDF</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            {% with s=row.student r=row.report sum=row.summary %}
+              <tr>
+                <td>
+                  <strong>{{ s.full_name }}</strong>
+                  <br><span class="meta-line font-mono">{{ s.student_number }}</span>
+                </td>
+                <td class="tabular-nums">
+                  {% if sum and sum.overall_average is not None %}
+                    <strong>{{ sum.overall_average }}%</strong> ({{ sum.overall_grade }})
+                  {% else %}
+                    <span class="muted-text">Pending</span>
+                  {% endif %}
+                </td>
+                <td class="tabular-nums">
+                  {% if sum %}
+                    {{ sum.attendance.attendance_rate }}%
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+                <td>
+                  <div class="form-stack">
+                    <select name="conduct_{{ s.public_id }}" class="form-select" aria-label="Conduct for {{ s.full_name }}" {% if selected_term.marks_locked or r.status == 'approved' or r.status == 'released' %}disabled{% endif %}>
+                      {% for val, label in conduct_choices %}
+                        <option value="{{ val }}" {% if r and r.conduct_grade == val %}selected{% endif %}>{{ label }}</option>
+                      {% endfor %}
+                    </select>
+                    <select name="effort_{{ s.public_id }}" class="form-select" aria-label="Effort for {{ s.full_name }}" {% if selected_term.marks_locked or r.status == 'approved' or r.status == 'released' %}disabled{% endif %}>
+                      {% for val, label in effort_choices %}
+                        <option value="{{ val }}" {% if r and r.effort_grade == val %}selected{% endif %}>{{ label }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                </td>
+                <td>
+                  <textarea
+                    name="comment_{{ s.public_id }}"
+                    rows="3"
+                    class="form-textarea"
+                    placeholder="Write encouraging, constructive feedback for parents..."
+                    aria-label="Class teacher comment for {{ s.full_name }}"
+                    {% if selected_term.marks_locked or r.status == 'approved' or r.status == 'released' %}disabled{% endif %}
+                  >{% if r %}{{ r.class_teacher_comment }}{% endif %}</textarea>
+                </td>
+                <td>
+                  {% if r %}
+                    {% if r.status == 'released' %}
+                      <span class="status-text status-green">Released</span>
+                    {% elif r.status == 'approved' %}
+                      <span class="status-text status-green">Approved</span>
+                    {% elif r.status == 'submitted' %}
+                      <span class="status-text status-amber">Submitted</span>
+                    {% else %}
+                      <span class="status-text status-amber">Draft</span>
+                    {% endif %}
+                    <div class="mt-1">
+                      <a href="{% url 'academics:staff_report_pdf' r.public_id %}" class="btn btn-secondary btn-sm">Preview PDF</a>
+                    </div>
+                  {% else %}
+                    <span class="muted-text">Not saved yet</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endwith %}
+          {% empty %}
+            <tr><td colspan="6" class="muted-text">No active learners in this class.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </form>
+</div>
+{% endblock %}

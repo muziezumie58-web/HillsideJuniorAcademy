@@ -1,0 +1,54 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Marks &amp; Report Cards{% endblock %}
+
+{% block portal_body %}
+<div class="flex-between mb-3">
+  <div>
+    <h2 class="mb-0">Marks, Assessments &amp; Report Cards</h2>
+    <p class="muted-text mb-0">
+      {% if selected_term %}
+        {{ selected_term.name }} ({{ selected_term.academic_year.year }})
+        &middot;
+        {% if selected_term.marks_locked %}
+          <span class="status-text status-red">Marks Locked by School Office</span>
+        {% else %}
+          <span class="status-text status-green">Marks Open for Entry</span>
+        {% endif %}
+      {% endif %}
+    </p>
+  </div>
+  <form method="get" class="filter-bar">
+    <div class="form-group">
+      <label for="id_term" class="form-label">Academic Term</label>
+      <select id="id_term" name="term" class="form-select">
+        {% for t in terms %}
+          <option value="{{ t.public_id }}" {% if selected_term and selected_term.id == t.id %}selected{% endif %}>{{ t.name }} ({{ t.academic_year.year }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-secondary btn-sm">Switch Term</button>
+  </form>
+</div>
+
+<div class="grid-2">
+  {% for row in class_rows %}
+    <article class="card">
+      <p class="kicker mb-1">{{ row.school_class.grade_level.name }} &middot; {{ row.active_students }} Learners</p>
+      <h3 class="card-title">{{ row.school_class.name }}</h3>
+      <p class="muted-text">
+        {{ row.assessment_count }} assessment{{ row.assessment_count|pluralize }} recorded &middot;
+        {{ row.submitted_or_higher }} report{{ row.submitted_or_higher|pluralize }} submitted/released
+      </p>
+      <div class="flex-row mt-2">
+        <a href="{% url 'academics:teacher_class_assessments' row.school_class.public_id %}{% if selected_term %}?term={{ selected_term.public_id }}{% endif %}" class="btn btn-primary btn-sm">Assessments &amp; Marks</a>
+        <a href="{% url 'academics:teacher_class_reports' row.school_class.public_id %}{% if selected_term %}?term={{ selected_term.public_id }}{% endif %}" class="btn btn-secondary btn-sm">Comments &amp; Reports</a>
+      </div>
+    </article>
+  {% empty %}
+    <div class="card">
+      <p class="muted-text mb-0">No classes assigned to your account.</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

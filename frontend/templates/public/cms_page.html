@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if cms_page.meta_title %}{{ cms_page.meta_title }}{% else %}{{ cms_page.title }} — {{ school_profile.school_name }}{% endif %}{% endblock %}
+{% block meta_description %}{{ cms_page.meta_description|default:school_profile.tagline }}{% endblock %}
+
+{% block content %}
+{% if is_preview %}
+  <div class="container mt-2">
+    <div class="alert alert-warning">
+      <span><strong>CMS Draft Preview Mode:</strong> You are viewing “{{ cms_page.title }}” ({{ cms_page.get_status_display }}).</span>
+      <a href="{% url 'cms:admin_page_edit' cms_page.public_id %}" class="btn btn-secondary btn-sm">Back to Editor</a>
+    </div>
+  </div>
+{% endif %}
+
+<section class="page-hero">
+  <div class="container">
+    <p class="kicker mb-1">{{ cms_page.get_nav_section_display }}</p>
+    <h1>{{ cms_page.title }}</h1>
+    {% if cms_page.subtitle %}
+      <p class="hero-lead mb-0">{{ cms_page.subtitle }}</p>
+    {% endif %}
+  </div>
+</section>
+
+{% include "public/includes/cms_blocks.html" %}
+{% endblock %}

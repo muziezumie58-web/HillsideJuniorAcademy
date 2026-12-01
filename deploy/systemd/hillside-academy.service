@@ -1,0 +1,23 @@
+[Unit]
+Description=Hillside Academy Django application
+After=network.target
+
+[Service]
+Type=simple
+User=hillside
+Group=www-data
+WorkingDirectory=/srv/hillside-academy/backend
+EnvironmentFile=/etc/hillside-academy.env
+Environment=DJANGO_SETTINGS_MODULE=config.settings.prod
+ExecStart=/srv/hillside-academy/backend/.venv/bin/gunicorn config.wsgi:application --bind 127.0.0.1:8000 --workers 3 --timeout 120 --access-logfile - --error-logfile -
+Restart=on-failure
+RestartSec=5
+UMask=0007
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/srv/hillside-academy/backend/media /srv/hillside-academy/backend/private_media
+
+[Install]
+WantedBy=multi-user.target

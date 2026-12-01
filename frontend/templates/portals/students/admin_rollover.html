@@ -1,0 +1,64 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}End-of-Year Class Rollover{% endblock %}
+
+{% block portal_body %}
+<div class="flex-between mb-3">
+  <div>
+    <h2 class="mb-0">End-of-Year Class Promotion &amp; Graduation</h2>
+    <p class="muted-text mb-0">Move all active learners in a stream to the next year's class or graduate Grade 7 learners cleanly.</p>
+  </div>
+  <a href="{% url 'students:admin_classes' %}" class="btn btn-secondary btn-sm">Back to Classes</a>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3 class="card-title">Promote or Graduate Class</h3>
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+    {% endif %}
+    <form method="post" class="form-stack">
+      {% csrf_token %}
+      {% for field in form %}
+        {% if field.field.widget.input_type == 'checkbox' %}
+          <label class="checkbox-row" for="{{ field.id_for_label }}">
+            {{ field }}
+            <span>{{ field.label }}</span>
+          </label>
+        {% else %}
+          <div class="form-group">
+            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+            {{ field }}
+            {{ field.errors }}
+          </div>
+        {% endif %}
+      {% endfor %}
+      <button type="submit" class="btn btn-primary">Run Class Rollover</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3 class="card-title">Current Class Headcounts</h3>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Class</th>
+            <th>Active Learners</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for sc in classes %}
+            <tr>
+              <td>{{ sc.name }} ({{ sc.academic_year.year }})</td>
+              <td class="tabular-nums">{{ sc.active_student_count }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="2" class="muted-text">No active classes.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

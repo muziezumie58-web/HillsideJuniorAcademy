@@ -1,0 +1,121 @@
+{% load static %}
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="{% url 'public_home' %}" class="brand-link">
+      <img src="{% static 'images/logo bg.png' %}" alt="{{ school_profile.school_name }} logo" class="brand-logo" width="36" height="36">
+      <span class="brand-name">{{ school_profile.school_name }}</span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Primary navigation">
+      <a href="{% url 'public_home' %}" class="nav-link" {% if active_nav == 'home' %}aria-current="page"{% endif %}>Home</a>
+
+      <div class="nav-item">
+        <a href="{% url 'cms:about' %}" class="nav-link nav-dropdown-trigger" data-dropdown-trigger aria-expanded="false" {% if active_nav == 'about' %}aria-current="page"{% endif %}>
+          About Us
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </a>
+        <div class="nav-dropdown-menu" role="menu">
+          <a href="{% url 'cms:about' %}" class="nav-dropdown-link">Overview</a>
+          <a href="{% url 'cms:about_story' %}" class="nav-dropdown-link">Story, Vision &amp; Mission</a>
+          <a href="{% url 'cms:about_headmistress' %}" class="nav-dropdown-link">Headmistress Welcome</a>
+          <a href="{% url 'cms:about_team' %}" class="nav-dropdown-link">Meet the Team</a>
+          <a href="{% url 'cms:about_ethos' %}" class="nav-dropdown-link">Ethos &amp; Safeguarding</a>
+          <a href="{% url 'cms:about_facilities' %}" class="nav-dropdown-link">Facilities</a>
+        </div>
+      </div>
+
+      <div class="nav-item">
+        <a href="{% url 'cms:academics' %}" class="nav-link nav-dropdown-trigger" data-dropdown-trigger aria-expanded="false" {% if active_nav == 'academics' %}aria-current="page"{% endif %}>
+          Academics
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </a>
+        <div class="nav-dropdown-menu" role="menu">
+          <a href="{% url 'cms:academics' %}" class="nav-dropdown-link">Curriculum (Grades 1 – 7)</a>
+          <a href="{% url 'cms:high_school' %}" class="nav-dropdown-link">Hillside High School (Waitlist)</a>
+        </div>
+      </div>
+
+      <a href="{% url 'cms:admissions' %}" class="nav-link" {% if active_nav == 'admissions' %}aria-current="page"{% endif %}>Admissions</a>
+
+      <div class="nav-item">
+        <a href="{% url 'cms:news_list' %}" class="nav-link nav-dropdown-trigger" data-dropdown-trigger aria-expanded="false" {% if active_nav == 'news' %}aria-current="page"{% endif %}>
+          News &amp; Events
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </a>
+        <div class="nav-dropdown-menu" role="menu">
+          <a href="{% url 'cms:news_list' %}" class="nav-dropdown-link">News &amp; Public Notices</a>
+          <a href="{% url 'cms:events_calendar' %}" class="nav-dropdown-link">Events &amp; Term Dates</a>
+          <a href="{% url 'newsletter:archive' %}" class="nav-dropdown-link">Newsletter Archive</a>
+          <a href="{% url 'cms:downloads' %}" class="nav-dropdown-link">Downloads &amp; Forms</a>
+        </div>
+      </div>
+
+      <a href="{% url 'cms:gallery_list' %}" class="nav-link" {% if active_nav == 'gallery' %}aria-current="page"{% endif %}>Gallery</a>
+      <a href="{% url 'cms:contact' %}" class="nav-link" {% if active_nav == 'contact' %}aria-current="page"{% endif %}>Contact</a>
+    </nav>
+
+    <div class="header-actions">
+      {% if request.user.is_authenticated %}
+        <a href="{% url 'accounts:dashboard_redirect' %}" class="btn btn-secondary btn-sm">My Portal</a>
+      {% else %}
+        <a href="{% url 'accounts:login' %}" class="btn btn-secondary btn-sm">Parent Login</a>
+      {% endif %}
+      <a href="{% url 'cms:admissions' %}#apply" class="btn btn-primary btn-sm">Apply Now</a>
+    </div>
+
+    <button
+      type="button"
+      id="mobile-menu-open"
+      class="mobile-menu-toggle"
+      aria-label="Open navigation menu"
+      aria-controls="mobile-drawer"
+      aria-expanded="false"
+    >
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<div id="mobile-drawer" class="mobile-drawer" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Site navigation">
+  <div id="mobile-drawer-backdrop" class="mobile-drawer-backdrop"></div>
+  <div class="mobile-drawer-panel">
+    <div class="mobile-drawer-header">
+      <span class="brand-name">{{ school_profile.school_name }}</span>
+      <button type="button" id="mobile-menu-close" class="mobile-menu-toggle" aria-label="Close navigation menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="mobile-nav-list" aria-label="Mobile navigation">
+      <a href="{% url 'public_home' %}" class="mobile-nav-link">Home</a>
+      <a href="{% url 'cms:about' %}" class="mobile-nav-link">About Us</a>
+      <a href="{% url 'cms:about_team' %}" class="mobile-nav-link">Meet the Team</a>
+      <a href="{% url 'cms:about_facilities' %}" class="mobile-nav-link">Facilities</a>
+      <a href="{% url 'cms:academics' %}" class="mobile-nav-link">Academics</a>
+      <a href="{% url 'cms:high_school' %}" class="mobile-nav-link">Hillside High School</a>
+      <a href="{% url 'cms:admissions' %}" class="mobile-nav-link">Admissions</a>
+      <a href="{% url 'cms:news_list' %}" class="mobile-nav-link">News &amp; Notices</a>
+      <a href="{% url 'cms:events_calendar' %}" class="mobile-nav-link">Events &amp; Term Dates</a>
+      <a href="{% url 'newsletter:archive' %}" class="mobile-nav-link">Newsletter</a>
+      <a href="{% url 'cms:downloads' %}" class="mobile-nav-link">Downloads</a>
+      <a href="{% url 'cms:gallery_list' %}" class="mobile-nav-link">Gallery</a>
+      <a href="{% url 'cms:contact' %}" class="mobile-nav-link">Contact</a>
+    </nav>
+
+    <div class="mobile-drawer-actions">
+      {% if request.user.is_authenticated %}
+        <a href="{% url 'accounts:dashboard_redirect' %}" class="btn btn-secondary btn-block">My Portal</a>
+      {% else %}
+        <a href="{% url 'accounts:login' %}" class="btn btn-secondary btn-block">Parent Login</a>
+      {% endif %}
+      <a href="{% url 'cms:admissions' %}#apply" class="btn btn-primary btn-block">Apply Now</a>
+    </div>
+  </div>
+</div>

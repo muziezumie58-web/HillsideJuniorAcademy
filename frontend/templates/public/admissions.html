@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if cms_page and cms_page.meta_title %}{{ cms_page.meta_title }}{% else %}Admissions &amp; Fees — {{ school_profile.school_name }}{% endif %}{% endblock %}
+{% block meta_description %}{% if cms_page and cms_page.meta_description %}{{ cms_page.meta_description }}{% endif %}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="kicker mb-1">Joining Our School</p>
+    <h1>{{ cms_page.title|default:"Admissions & Fee Overview" }}</h1>
+    <p class="hero-lead mb-0">{{ cms_page.subtitle|default:"Clear admissions steps, age guidelines, USD/ZiG payment options, and guided campus tours." }}</p>
+  </div>
+</section>
+
+{% include "public/includes/cms_blocks.html" %}
+
+<section id="apply" class="section">
+  <div class="container">
+    <h2>Step-by-Step Admissions Process</h2>
+    <div class="grid-4 mt-2">
+      <article class="card">
+        <p class="kicker mb-1">Step 1</p>
+        <h3 class="card-title">Tour &amp; Enquiry</h3>
+        <p class="muted-text mb-0">Book a morning tour below or call our reception desk to meet our admissions team and visit classrooms.</p>
+      </article>
+      <article class="card">
+        <p class="kicker mb-1">Step 2</p>
+        <h3 class="card-title">Submit Documents</h3>
+        <p class="muted-text mb-0">Complete the application form with birth certificate, immunisation card (Grade 1), and most recent school report.</p>
+      </article>
+      <article class="card">
+        <p class="kicker mb-1">Step 3</p>
+        <h3 class="card-title">Learner Assessment</h3>
+        <p class="muted-text mb-0">Friendly age-appropriate readiness check in reading and numeracy so teachers prepare a smooth transition.</p>
+      </article>
+      <article class="card">
+        <p class="kicker mb-1">Step 4</p>
+        <h3 class="card-title">Offer &amp; Enrolment</h3>
+        <p class="muted-text mb-0">Receive placement confirmation, settle initial registration fees, and receive your Parent Portal onboarding code.</p>
+      </article>
+    </div>
+
+    <div class="grid-2 mt-4">
+      <article class="card">
+        <h3>Age Guidelines &amp; Documents Required</h3>
+        <ul class="muted-text">
+          <li><strong>Grade 1:</strong> Turning 6 during the calendar year of entry.</li>
+          <li><strong>Grades 2 – 7:</strong> Transfer letter and latest termly report card required.</li>
+        </ul>
+        <p class="muted-text mb-0">
+          Required copies: Learner birth certificate, parent/guardian national ID or passport, emergency contact details, and allergy/medical notes.
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>Fee Structure &amp; Payment Options (USD / ZiG)</h3>
+        <p class="muted-text">
+          Tuition and levy schedules are published per term with transparent PDF receipts issued for every payment.
+        </p>
+        <ul class="muted-text mb-0">
+          <li><strong>Accepted Currencies:</strong> USD and ZiG (Zimbabwe Gold).</li>
+          <li><strong>Payment Channels:</strong> Paynow Zimbabwe (EcoCash, OneMoney, Visa/Mastercard/ZimSwitch), bank transfer, and verified bursar desk payments.</li>
+          <li><strong>Sibling Discount:</strong> Available for families with two or more children enrolled concurrently.</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section-muted">
+  <div class="container">
+    <div class="grid-2">
+      <div>
+        <h2>Current Academic Term Dates</h2>
+        <div class="table-wrap mt-2">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Term</th>
+                <th>Opening Date</th>
+                <th>Closing Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for term in terms %}
+                <tr>
+                  <td><strong>{{ term.name }} ({{ term.academic_year.year }})</strong></td>
+                  <td class="tabular-nums">{{ term.start_date|date:"d M Y" }}</td>
+                  <td class="tabular-nums">{{ term.end_date|date:"d M Y" }}</td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="3" class="muted-text">Term dates are updated per academic year.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <h2>Admissions &amp; Parent Downloads</h2>
+        <div class="form-stack mt-2">
+          {% for doc in downloads %}
+            <div class="card flex-between">
+              <div>
+                <strong>{{ doc.title }}</strong>
+                <p class="muted-text mb-0">{{ doc.description }}</p>
+              </div>
+              {% if doc.file_url %}
+                <a href="{{ doc.file_url }}" class="btn btn-secondary btn-sm" download>Download PDF</a>
+              {% endif %}
+            </div>
+          {% empty %}
+            <p class="muted-text">Check the full Downloads page for uniform and stationery lists.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tour" class="section">
+  <div class="container">
+    <div class="grid-2">
+      <div>
+        <h2>Book a Guided School Tour</h2>
+        <p class="muted-text">
+          Seeing classrooms during normal school hours is the best way to experience the school's welcoming atmosphere.
+          Submit your preferred date below and our admissions desk will confirm by email or phone.
+        </p>
+        <div class="card-muted mt-3">
+          <h3>Need Direct Assistance?</h3>
+          <p class="muted-text mb-1">Office Hours: {{ school_profile.office_hours }}</p>
+          <p class="muted-text mb-1">Telephone: {{ school_profile.phone_primary }}</p>
+          <p class="muted-text mb-0">Email: <a href="mailto:{{ school_profile.email }}">{{ school_profile.email }}</a></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <form method="post" action="{% url 'cms:admissions' %}#tour" class="form-stack" data-prevent-double-submit>
+          {% csrf_token %}
+          {{ tour_form.website_url }}
+          {% if tour_form.non_field_errors %}
+            <ul class="form-errors">{% for err in tour_form.non_field_errors %}<li>{{ err }}</li>{% endfor %}</ul>
+          {% endif %}
+
+          <div class="form-group">
+            <label for="{{ tour_form.parent_name.id_for_label }}" class="form-label">Parent / Guardian Full Name</label>
+            {{ tour_form.parent_name }}
+            {{ tour_form.parent_name.errors }}
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="{{ tour_form.email.id_for_label }}" class="form-label">Email Address</label>
+              {{ tour_form.email }}
+              {{ tour_form.email.errors }}
+            </div>
+            <div class="form-group">
+              <label for="{{ tour_form.phone.id_for_label }}" class="form-label">Phone / WhatsApp</label>
+              {{ tour_form.phone }}
+              {{ tour_form.phone.errors }}
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="{{ tour_form.child_name.id_for_label }}" class="form-label">Child's Name</label>
+              {{ tour_form.child_name }}
+              {{ tour_form.child_name.errors }}
+            </div>
+            <div class="form-group">
+              <label for="{{ tour_form.target_grade.id_for_label }}" class="form-label">Grade Applying For</label>
+              {{ tour_form.target_grade }}
+              {{ tour_form.target_grade.errors }}
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="{{ tour_form.preferred_date.id_for_label }}" class="form-label">Preferred Date</label>
+              {{ tour_form.preferred_date }}
+              {{ tour_form.preferred_date.errors }}
+            </div>
+            <div class="form-group">
+              <label for="{{ tour_form.preferred_time.id_for_label }}" class="form-label">Preferred Time</label>
+              {{ tour_form.preferred_time }}
+              {{ tour_form.preferred_time.errors }}
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="{{ tour_form.notes.id_for_label }}" class="form-label">Notes or Questions (Optional)</label>
+            {{ tour_form.notes }}
+            {{ tour_form.notes.errors }}
+          </div>
+
+          <button type="submit" class="btn btn-primary">Request School Tour</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if faqs %}
+<section class="section section-muted" aria-labelledby="admissions-faqs-heading">
+  <div class="container">
+    <div class="flex-between mb-2">
+      <h2 id="admissions-faqs-heading" class="mb-0">Admissions &amp; Fee FAQs</h2>
+      <a href="{% url 'cms:faqs' %}" class="nav-link">All FAQs &rarr;</a>
+    </div>
+    <div class="faq-list mt-2">
+      {% for faq in faqs %}
+        <details class="faq-item">
+          <summary class="faq-question">
+            <span>{{ faq.question }}</span>
+            <span aria-hidden="true">+</span>
+          </summary>
+          <div class="faq-answer">
+            <p class="mb-0">{{ faq.answer }}</p>
+          </div>
+        </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

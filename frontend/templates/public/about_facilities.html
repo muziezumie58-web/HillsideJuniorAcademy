@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if cms_page and cms_page.meta_title %}{{ cms_page.meta_title }}{% else %}Campus &amp; Facilities — {{ school_profile.school_name }}{% endif %}{% endblock %}
+{% block meta_description %}{% if cms_page and cms_page.meta_description %}{{ cms_page.meta_description }}{% endif %}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="kicker mb-1">Campus Spaces</p>
+    <h1>{{ cms_page.title|default:"Campus & Facilities" }}</h1>
+    <p class="hero-lead mb-0">{{ cms_page.subtitle|default:"Calm classrooms, a timber library, ICT learning lab, and enclosed sports fields." }}</p>
+  </div>
+</section>
+
+{% include "public/includes/about_subnav.html" with subnav="facilities" %}
+{% include "public/includes/cms_blocks.html" %}
+
+<section class="section">
+  <div class="container">
+    <div class="grid-2">
+      {% for fac in facilities %}
+        <article class="media-card">
+          <div class="media-thumb">
+            {% if fac.photo_url %}
+              <img src="{{ fac.photo_url }}" alt="{{ fac.name }}" loading="lazy">
+            {% else %}
+              <div class="media-fallback">{{ fac.name }}</div>
+            {% endif %}
+          </div>
+          <div class="media-card-body">
+            <h2 class="card-title mb-0">{{ fac.name }}</h2>
+            <p class="muted-text mb-0">{{ fac.description }}</p>
+          </div>
+        </article>
+      {% empty %}
+        <p class="muted-text">Facilities profiles are being updated.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

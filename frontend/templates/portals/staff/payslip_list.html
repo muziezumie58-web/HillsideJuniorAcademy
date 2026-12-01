@@ -1,0 +1,46 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}{{ portal_title }}{% endblock %}
+
+{% block portal_body %}
+<div class="mb-3">
+  <p class="kicker">Confidential · Payroll</p>
+  <h2 class="mb-0">{{ portal_title }}</h2>
+  {% if request.user.role != 'admin' %}
+    <p class="muted-text mt-1">Payslips are available after payroll approval.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          {% if request.user.role == 'admin' or request.user.is_superuser %}<th>Employee</th>{% endif %}
+          <th>Pay Period</th>
+          <th>Gross Pay</th>
+          <th>Deductions</th>
+          <th>Net Pay</th>
+          <th>Payroll Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for slip in payslips %}
+          <tr>
+            {% if request.user.role == 'admin' or request.user.is_superuser %}<td>{{ slip.staff_profile.user.full_name }} ({{ slip.staff_profile.employee_number }})</td>{% endif %}
+            <td>{{ slip.period_label }}</td>
+            <td>{{ slip.payroll_run.currency }} {{ slip.gross_pay|floatformat:2 }}</td>
+            <td>{{ slip.payroll_run.currency }} {{ slip.deductions|floatformat:2 }}</td>
+            <td>{{ slip.payroll_run.currency }} {{ slip.net_pay|floatformat:2 }}</td>
+            <td>{{ slip.payroll_run.get_status_display }}</td>
+            <td><a href="{% url 'staff:payslip_pdf' slip.pk %}" class="btn btn-secondary btn-sm">Download PDF</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="{% if request.user.role == 'admin' or request.user.is_superuser %}7{% else %}6{% endif %}" class="muted-text">No released payslips are available.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if cms_page and cms_page.meta_title %}{{ cms_page.meta_title }}{% else %}Our Story, Vision &amp; Mission — {{ school_profile.school_name }}{% endif %}{% endblock %}
+{% block meta_description %}{% if cms_page and cms_page.meta_description %}{{ cms_page.meta_description }}{% endif %}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="kicker mb-1">About Us</p>
+    <h1>{{ cms_page.title|default:"Our Story, Vision & Mission" }}</h1>
+    <p class="hero-lead mb-0">{{ cms_page.subtitle|default:"Building strong character and joyful learning habits in Harare." }}</p>
+  </div>
+</section>
+
+{% include "public/includes/about_subnav.html" with subnav="story" %}
+{% include "public/includes/cms_blocks.html" %}
+
+<section class="section section-muted">
+  <div class="container">
+    <div class="grid-2">
+      <article class="card">
+        <p class="kicker mb-1">Vision</p>
+        <h2 class="card-title">Confident, Kind, Capable Learners</h2>
+        <p class="muted-text mb-0">
+          To nurture curious, resilient, and principled young people who thrive from Grade 1 through Grade 7 and transition seamlessly into secondary school and beyond.
+        </p>
+      </article>
+      <article class="card">
+        <p class="kicker mb-1">Mission</p>
+        <h2 class="card-title">Calm Classrooms &amp; Family Partnership</h2>
+        <p class="muted-text mb-0">
+          To deliver attentive primary instruction in small classes, uphold clear safeguarding standards, and keep every parent closely informed throughout the school year.
+        </p>
+      </article>
+      <article class="card">
+        <p class="kicker mb-1">School Motto</p>
+        <h2 class="card-title">{{ school_profile.motto }}</h2>
+        <p class="muted-text mb-0">
+          Excellence in daily effort, integrity in character, and curiosity in every classroom and playground activity.
+        </p>
+      </article>
+      <article class="card">
+        <p class="kicker mb-1">Core Values</p>
+        <h2 class="card-title">Respect &middot; Honesty &middot; Diligence &middot; Care</h2>
+        <p class="muted-text mb-0">
+          Every child learns responsibility for their work, kindness toward peers, and pride in our shared campus environment.
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+{% endblock %}

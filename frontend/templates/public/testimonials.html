@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Parent Testimonials — {{ school_profile.school_name }}{% endblock %}
+{% block meta_description %}Read what parents and families say about Hillside Junior Academy.{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="kicker mb-1">Community Voices</p>
+    <h1>Parent Testimonials</h1>
+    <p class="hero-lead mb-0">Reflections from families across Grades 1 to 7.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid-3">
+      {% for item in testimonials %}
+        <blockquote class="card mb-0">
+          <p>“{{ item.quote }}”</p>
+          <footer class="meta-line">
+            <strong>{{ item.author_name }}</strong>
+            <span aria-hidden="true">&middot;</span>
+            <span>{{ item.relationship }}</span>
+          </footer>
+        </blockquote>
+      {% empty %}
+        <p class="muted-text">Testimonials will appear here shortly.</p>
+      {% endfor %}
+    </div>
+
+    <div class="card-muted flex-between mt-4">
+      <div>
+        <h2>Would you like to visit our classrooms?</h2>
+        <p class="muted-text mb-0">Book a guided morning tour or speak with our admissions desk.</p>
+      </div>
+      <a href="{% url 'cms:admissions' %}#tour" class="btn btn-primary">Book a School Tour</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

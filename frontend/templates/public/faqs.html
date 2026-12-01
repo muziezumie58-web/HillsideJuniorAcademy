@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Frequently Asked Questions — {{ school_profile.school_name }}{% endblock %}
+{% block meta_description %}Answers about admissions ages, USD/ZiG fees, class sizes, parent portal access, and Hillside High School.{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="kicker mb-1">Parent Guide</p>
+    <h1>Frequently Asked Questions</h1>
+    <p class="hero-lead mb-0">Helpful answers for prospective and current Hillside families.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="faq-list">
+      {% for faq in faqs %}
+        <details class="faq-item">
+          <summary class="faq-question">
+            <span>{{ faq.question }}</span>
+            <span class="meta-line">{{ faq.get_category_display }}</span>
+          </summary>
+          <div class="faq-answer">
+            <p class="mb-0">{{ faq.answer }}</p>
+          </div>
+        </details>
+      {% empty %}
+        <p class="muted-text">No FAQs published yet.</p>
+      {% endfor %}
+    </div>
+
+    <div class="card-muted flex-between mt-4">
+      <div>
+        <h3>Have a specific question?</h3>
+        <p class="muted-text mb-0">Reach out to our school office directly by email, phone, or WhatsApp.</p>
+      </div>
+      <a href="{% url 'cms:contact' %}" class="btn btn-primary">Contact Us</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

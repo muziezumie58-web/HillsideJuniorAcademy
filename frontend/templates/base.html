@@ -1,0 +1,37 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ school_profile.school_name }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ school_profile.tagline }}{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}{{ school_profile.school_name }}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{{ school_profile.tagline }}{% endblock %}">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" href="{% static 'images/logo bg.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=portal-brand-wrap">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <div id="site-preloader" class="site-preloader" role="status" aria-label="Loading {{ school_profile.school_name }}">
+    <div class="site-preloader-spinner" aria-hidden="true">
+      <img src="{% static 'images/logo bg.png' %}" alt="">
+    </div>
+  </div>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  {% block shell %}
+    {% include "includes/header.html" %}
+    <main id="main-content">
+      {% include "includes/messages.html" %}
+      {% block content %}{% endblock %}
+    </main>
+    {% include "includes/footer.html" %}
+    {% include "includes/whatsapp_sticky.html" %}
+  {% endblock %}
+  <script src="{% static 'js/main.js' %}?v=hero-slideshow" defer></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Photo Gallery — {{ school_profile.school_name }}{% endblock %}
+{% block meta_description %}Campus photographs and school event albums from Hillside Junior Academy.{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="kicker mb-1">Campus Life</p>
+    <h1>Photo Gallery</h1>
+    <p class="hero-lead mb-0">Lightweight WebP campus albums. Parents signed into their portal also unlock private class and assembly albums.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    {% if private_count > 0 and not can_see_private %}
+      <div class="alert mb-3">
+        <div>
+          <strong>{{ private_count }} Parents-Only album{{ private_count|pluralize }} available after sign-in</strong>
+          <p class="muted-text mb-0">To protect learner privacy, assembly and classroom albums are shared exclusively with verified parents and staff.</p>
+        </div>
+        <a href="{% url 'accounts:login' %}?next={% url 'cms:gallery_list' %}" class="btn btn-primary btn-sm">Parent Login</a>
+      </div>
+    {% endif %}
+
+    <div class="grid-3">
+      {% for album in albums %}
+        <article class="media-card">
+          <div class="media-thumb">
+            {% if album.cover_url %}
+              <img src="{{ album.cover_url }}" alt="{{ album.title }}" loading="lazy">
+            {% else %}
+              <div class="media-fallback">Photo Album</div>
+            {% endif %}
+          </div>
+          <div class="media-card-body">
+            <div class="flex-between">
+              <span class="meta-line">
+                <time datetime="{{ album.event_date|date:'Y-m-d' }}">{{ album.event_date|date:"d M Y" }}</time>
+                <span aria-hidden="true">&middot;</span>
+                <span>{{ album.photos.count }} photo{{ album.photos.count|pluralize }}</span>
+              </span>
+              {% if album.visibility == 'parents_only' %}
+                <span class="status-text status-amber">Parents Only</span>
+              {% else %}
+                <span class="status-text status-green">Public</span>
+              {% endif %}
+            </div>
+            <h2 class="card-title mb-0"><a href="{{ album.get_absolute_url }}">{{ album.title }}</a></h2>
+            <p class="muted-text mb-0">{{ album.description|truncatewords:18 }}</p>
+            <div class="media-card-footer">
+              <a href="{{ album.get_absolute_url }}" class="btn btn-secondary btn-sm">Open Album</a>
+            </div>
+          </div>
+        </article>
+      {% empty %}
+        <p class="muted-text">No gallery albums are published yet.</p>
+      {% endfor %}
+    </div>
+
+    <div class="card-muted mt-4">
+      <h3 class="card-title">Child Photography &amp; Privacy Notice</h3>
+      <p class="muted-text mb-0">
+        All photographs published on this site follow parent media consent preferences. Parents may request removal or privacy adjustment of any image via the school office at any time.
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

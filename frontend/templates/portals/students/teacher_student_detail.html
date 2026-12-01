@@ -1,0 +1,93 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}{{ student.full_name }}{% endblock %}
+
+{% block portal_body %}
+<div class="flex-between mb-3">
+  <div>
+    <p class="kicker mb-1">{{ student.student_number }}</p>
+    <h2 class="mb-0">{{ student.full_name }}</h2>
+    <p class="muted-text mb-0">
+      {{ student.current_class.name }} ({{ student.current_class.grade_level.name }})
+      &middot; Born {{ student.date_of_birth|date:"d M Y" }}
+    </p>
+  </div>
+  <a href="{% url 'students:teacher_class_roster' student.current_class.public_id %}" class="btn btn-secondary btn-sm">Back to {{ student.current_class.name }}</a>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="flex-between mb-2">
+      <h3 class="card-title mb-0">Pastoral, Medical &amp; Photo Consent</h3>
+      {% if student.has_medical_alert %}
+        <span class="status-text status-amber">Medical Alert</span>
+      {% else %}
+        <span class="status-text status-green">No Medical Alerts</span>
+      {% endif %}
+    </div>
+
+    <dl class="form-stack">
+      <div>
+        <dt class="form-label">Allergies &amp; Medical Conditions</dt>
+        <dd>{{ student.medical_conditions|default:"None reported" }}</dd>
+      </div>
+      <div>
+        <dt class="form-label">Family Doctor &amp; Clinic</dt>
+        <dd>{{ student.doctor_contact|default:"Not on file" }}</dd>
+      </div>
+      <div>
+        <dt class="form-label">Emergency Notes</dt>
+        <dd>{{ student.emergency_notes|default:"—" }}</dd>
+      </div>
+      <div>
+        <dt class="form-label">Gallery / Photo Consent</dt>
+        <dd>
+          {% if student.photo_consent %}
+            <span class="status-text status-green">Parent Consented</span>
+          {% else %}
+            <span class="status-text status-red">Do Not Photograph / Publish</span>
+          {% endif %}
+        </dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="card">
+    <h3 class="card-title">Guardians &amp; Authorized Pickup Contacts</h3>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Phone</th>
+            <th>Pickup</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for g in guardians %}
+            <tr>
+              <td>
+                <strong>{{ g.full_name }}</strong>
+                <br><span class="meta-line">{{ g.relationship }}</span>
+              </td>
+              <td>
+                {{ g.phone }}
+                {% if g.alternate_phone %}<br><span class="meta-line">Alt: {{ g.alternate_phone }}</span>{% endif %}
+              </td>
+              <td>
+                {% if g.pickup_authorized %}
+                  <span class="status-text status-green">Authorized</span>
+                {% else %}
+                  <span class="status-text status-red">Not Authorized</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3" class="muted-text">No guardians on record.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

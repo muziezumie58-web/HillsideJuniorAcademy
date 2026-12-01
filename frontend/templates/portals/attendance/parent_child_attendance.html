@@ -1,0 +1,90 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}{{ student.full_name }} — Attendance{% endblock %}
+
+{% block portal_body %}
+<div class="flex-between mb-3">
+  <div>
+    <p class="kicker mb-1">{{ student.student_number }}</p>
+    <h2 class="mb-0">{{ student.full_name }} — Attendance Record</h2>
+    <p class="muted-text mb-0">
+      {% if student.current_class %}{{ student.current_class.name }}{% endif %}
+      {% if selected_term %} &middot; {{ selected_term.name }}, {{ selected_term.academic_year.year }}{% endif %}
+    </p>
+  </div>
+  <div class="flex-row">
+    <form method="get" class="filter-bar">
+      <div class="form-group">
+        <label for="id_term" class="form-label">Term</label>
+        <select id="id_term" name="term" class="form-select">
+          {% for t in terms %}
+            <option value="{{ t.public_id }}" {% if selected_term and selected_term.id == t.id %}selected{% endif %}>{{ t.name }} ({{ t.academic_year.year }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+    </form>
+    <a href="{% url 'academics:parent_child_academics' student.public_id %}" class="btn btn-primary btn-sm">Report Cards</a>
+    <a href="{% url 'students:parent_child_detail' student.public_id %}" class="btn btn-secondary btn-sm">Profile</a>
+  </div>
+</div>
+
+<div class="grid-4 mb-3">
+  <div class="card">
+    <p class="kicker">Attendance Rate</p>
+    <p class="stat-value">{{ summary.attendance_rate }}%</p>
+    <span class="muted-text">{{ summary.total_days }} day{{ summary.total_days|pluralize }} recorded</span>
+  </div>
+  <div class="card">
+    <p class="kicker">Present</p>
+    <p class="stat-value">{{ summary.present }}</p>
+    <span class="status-text status-green">On Time</span>
+  </div>
+  <div class="card">
+    <p class="kicker">Late</p>
+    <p class="stat-value">{{ summary.late }}</p>
+    <span class="status-text status-amber">Late Arrival</span>
+  </div>
+  <div class="card">
+    <p class="kicker">Absent / Excused</p>
+    <p class="stat-value">{{ summary.absent }} / {{ summary.excused }}</p>
+    <span class="muted-text">Absent / Excused</span>
+  </div>
+</div>
+
+<div class="card">
+  <h3 class="card-title">Daily Attendance Log</h3>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Class</th>
+          <th>Status</th>
+          <th>Teacher Note</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rec in summary.records %}
+          <tr>
+            <td class="tabular-nums">{{ rec.date|date:"D, d M Y" }}</td>
+            <td>{{ rec.school_class.name }}</td>
+            <td>
+              {% if rec.status == 'present' %}
+                <span class="status-text status-green">Present</span>
+              {% elif rec.status == 'late' or rec.status == 'excused' %}
+                <span class="status-text status-amber">{{ rec.get_status_display }}</span>
+              {% else %}
+                <span class="status-text status-red">{{ rec.get_status_display }}</span>
+              {% endif %}
+            </td>
+            <td>{{ rec.reason|default:"—" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="muted-text">No attendance records recorded for this term yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

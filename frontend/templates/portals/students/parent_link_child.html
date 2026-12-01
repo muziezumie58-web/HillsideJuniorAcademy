@@ -1,0 +1,38 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Link a Child{% endblock %}
+
+{% block portal_body %}
+<div class="flex-between mb-3">
+  <div>
+    <h2 class="mb-0">Link a Child to Your Parent Portal</h2>
+    <p class="muted-text mb-0">Enter the single-use linking code issued by the Hillside office.</p>
+  </div>
+  <a href="{% url 'students:parent_children' %}" class="btn btn-secondary btn-sm">My Children</a>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h3 class="card-title">Redeem School Link Code</h3>
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+    {% endif %}
+    <form method="post" class="form-stack">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="{{ form.link_code.id_for_label }}" class="form-label">{{ form.link_code.label }}</label>
+        {{ form.link_code }}
+        <span class="form-help">Format example: HJA-ABCD-EFGH. Codes expire automatically and can only be used once.</span>
+        {{ form.link_code.errors }}
+      </div>
+      <button type="submit" class="btn btn-primary">Connect Child Profile</button>
+    </form>
+  </div>
+
+  <div class="card-muted">
+    <h3 class="card-title">How Linking Protects Your Child</h3>
+    <p class="muted-text">Only parents or guardians verified by our School Office can access a learner's class records, attendance, report cards, or fee balances.</p>
+    <p class="muted-text mb-0">Need a fresh code? Call {{ school_profile.phone_primary }} or email {{ school_profile.email }}.</p>
+  </div>
+</div>
+{% endblock %}

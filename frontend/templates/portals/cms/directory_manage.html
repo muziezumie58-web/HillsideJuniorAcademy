@@ -1,0 +1,257 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Manage Team, Facilities, Testimonials, FAQs &amp; Careers{% endblock %}
+
+{% block portal_body %}
+<div class="flex-between mb-3">
+  <a href="{% url 'cms:admin_cms_overview' %}" class="btn btn-secondary btn-sm">&larr; Back to CMS Overview</a>
+  <div class="filter-tabs" role="navigation" aria-label="Directory section switcher">
+    <a href="?section=team" class="filter-tab {% if section == 'team' %}is-active{% endif %}">Meet the Team</a>
+    <a href="?section=facilities" class="filter-tab {% if section == 'facilities' %}is-active{% endif %}">Facilities</a>
+    <a href="?section=testimonials" class="filter-tab {% if section == 'testimonials' %}is-active{% endif %}">Testimonials</a>
+    <a href="?section=faqs" class="filter-tab {% if section == 'faqs' %}is-active{% endif %}">FAQs</a>
+    <a href="?section=vacancies" class="filter-tab {% if section == 'vacancies' %}is-active{% endif %}">Careers</a>
+  </div>
+</div>
+
+{% if section == 'facilities' %}
+  <div class="grid-2">
+    <section class="card">
+      <h2 class="card-title">Add Campus Facility</h2>
+      <form method="post" enctype="multipart/form-data" class="form-stack mt-2" data-prevent-double-submit>
+        {% csrf_token %}
+        <input type="hidden" name="form_kind" value="facility">
+        <div class="form-group">
+          <label for="{{ facility_form.name.id_for_label }}" class="form-label">Facility Name</label>
+          {{ facility_form.name }}
+        </div>
+        <div class="form-group">
+          <label for="{{ facility_form.description.id_for_label }}" class="form-label">Description</label>
+          {{ facility_form.description }}
+        </div>
+        <div class="form-group">
+          <label for="{{ facility_form.photo.id_for_label }}" class="form-label">Photo</label>
+          {{ facility_form.photo }}
+          {{ facility_form.photo.errors }}
+        </div>
+        <div class="form-group">
+          <label for="{{ facility_form.sort_order.id_for_label }}" class="form-label">Display Order</label>
+          {{ facility_form.sort_order }}
+        </div>
+        <label class="checkbox-row">{{ facility_form.is_published }}<span>Published</span></label>
+        <button type="submit" class="btn btn-primary">Save Facility</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2 class="card-title">Existing Facilities</h2>
+      <div class="form-stack mt-2">
+        {% for fac in facilities_list %}
+          <div class="card-muted">
+            <strong>{{ fac.name }}</strong>
+            <p class="muted-text mb-0">{{ fac.description }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+{% elif section == 'testimonials' %}
+  <div class="grid-2">
+    <section class="card">
+      <h2 class="card-title">Add Parent Testimonial</h2>
+      <form method="post" class="form-stack mt-2" data-prevent-double-submit>
+        {% csrf_token %}
+        <input type="hidden" name="form_kind" value="testimonial">
+        <div class="form-group">
+          <label for="{{ testimonial_form.author_name.id_for_label }}" class="form-label">Parent Name</label>
+          {{ testimonial_form.author_name }}
+        </div>
+        <div class="form-group">
+          <label for="{{ testimonial_form.relationship.id_for_label }}" class="form-label">Relationship / Grade</label>
+          {{ testimonial_form.relationship }}
+        </div>
+        <div class="form-group">
+          <label for="{{ testimonial_form.quote.id_for_label }}" class="form-label">Quote</label>
+          {{ testimonial_form.quote }}
+        </div>
+        <div class="form-group">
+          <label for="{{ testimonial_form.sort_order.id_for_label }}" class="form-label">Display Order</label>
+          {{ testimonial_form.sort_order }}
+        </div>
+        <label class="checkbox-row">{{ testimonial_form.is_published }}<span>Published</span></label>
+        <button type="submit" class="btn btn-primary">Save Testimonial</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2 class="card-title">Published Testimonials</h2>
+      <div class="form-stack mt-2">
+        {% for item in testimonials_list %}
+          <div class="card-muted">
+            <p class="mb-1">“{{ item.quote }}”</p>
+            <p class="meta-line mb-0">{{ item.author_name }} &middot; {{ item.relationship }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+{% elif section == 'faqs' %}
+  <div class="grid-2">
+    <section class="card">
+      <h2 class="card-title">Add FAQ Item</h2>
+      <form method="post" class="form-stack mt-2" data-prevent-double-submit>
+        {% csrf_token %}
+        <input type="hidden" name="form_kind" value="faq">
+        <div class="form-group">
+          <label for="{{ faq_form.question.id_for_label }}" class="form-label">Question</label>
+          {{ faq_form.question }}
+        </div>
+        <div class="form-group">
+          <label for="{{ faq_form.category.id_for_label }}" class="form-label">Category</label>
+          {{ faq_form.category }}
+        </div>
+        <div class="form-group">
+          <label for="{{ faq_form.answer.id_for_label }}" class="form-label">Answer</label>
+          {{ faq_form.answer }}
+        </div>
+        <div class="form-group">
+          <label for="{{ faq_form.sort_order.id_for_label }}" class="form-label">Display Order</label>
+          {{ faq_form.sort_order }}
+        </div>
+        <label class="checkbox-row">{{ faq_form.is_published }}<span>Published</span></label>
+        <button type="submit" class="btn btn-primary">Save FAQ</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2 class="card-title">Existing FAQs</h2>
+      <div class="form-stack mt-2">
+        {% for faq in faqs_list %}
+          <div class="card-muted">
+            <strong>{{ faq.question }}</strong>
+            <p class="muted-text mb-0">{{ faq.answer }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+{% elif section == 'vacancies' %}
+  <div class="grid-2">
+    <section class="card">
+      <h2 class="card-title">Post Job Vacancy</h2>
+      <form method="post" class="form-stack mt-2" data-prevent-double-submit>
+        {% csrf_token %}
+        <input type="hidden" name="form_kind" value="vacancy">
+        <div class="form-group">
+          <label for="{{ vacancy_form.title.id_for_label }}" class="form-label">Role Title</label>
+          {{ vacancy_form.title }}
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="{{ vacancy_form.department.id_for_label }}" class="form-label">Department</label>
+            {{ vacancy_form.department }}
+          </div>
+          <div class="form-group">
+            <label for="{{ vacancy_form.employment_type.id_for_label }}" class="form-label">Contract Type</label>
+            {{ vacancy_form.employment_type }}
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="{{ vacancy_form.closing_date.id_for_label }}" class="form-label">Closing Date</label>
+            {{ vacancy_form.closing_date }}
+          </div>
+          <div class="form-group">
+            <label for="{{ vacancy_form.status.id_for_label }}" class="form-label">Status</label>
+            {{ vacancy_form.status }}
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="{{ vacancy_form.summary.id_for_label }}" class="form-label">Role Summary</label>
+          {{ vacancy_form.summary }}
+        </div>
+        <div class="form-group">
+          <label for="{{ vacancy_form.requirements.id_for_label }}" class="form-label">Requirements</label>
+          {{ vacancy_form.requirements }}
+        </div>
+        <div class="form-group">
+          <label for="{{ vacancy_form.application_email.id_for_label }}" class="form-label">Application Email</label>
+          {{ vacancy_form.application_email }}
+        </div>
+        <button type="submit" class="btn btn-primary">Save Vacancy</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2 class="card-title">Vacancies</h2>
+      <div class="form-stack mt-2">
+        {% for job in vacancies_list %}
+          <div class="card-muted">
+            <strong>{{ job.title }}</strong>
+            <p class="meta-line mb-1">{{ job.department }} &middot; Closes {{ job.closing_date|date:"d M Y" }} &middot; {{ job.get_status_display }}</p>
+            <p class="muted-text mb-0">{{ job.summary }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+{% else %}
+  <div class="grid-2">
+    <section class="card">
+      <h2 class="card-title">Add Staff / SDC Profile</h2>
+      <form method="post" enctype="multipart/form-data" class="form-stack mt-2" data-prevent-double-submit>
+        {% csrf_token %}
+        <input type="hidden" name="form_kind" value="team">
+        <div class="form-group">
+          <label for="{{ team_form.full_name.id_for_label }}" class="form-label">Full Name</label>
+          {{ team_form.full_name }}
+        </div>
+        <div class="form-group">
+          <label for="{{ team_form.role_title.id_for_label }}" class="form-label">Role / Title</label>
+          {{ team_form.role_title }}
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="{{ team_form.department.id_for_label }}" class="form-label">Department</label>
+            {{ team_form.department }}
+          </div>
+          <div class="form-group">
+            <label for="{{ team_form.sort_order.id_for_label }}" class="form-label">Display Order</label>
+            {{ team_form.sort_order }}
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="{{ team_form.bio.id_for_label }}" class="form-label">Short Bio</label>
+          {{ team_form.bio }}
+        </div>
+        <div class="form-group">
+          <label for="{{ team_form.photo.id_for_label }}" class="form-label">Portrait Photo (Optional)</label>
+          {{ team_form.photo }}
+          {{ team_form.photo.errors }}
+        </div>
+        <label class="checkbox-row">{{ team_form.is_published }}<span>Published on Meet the Team</span></label>
+        <button type="submit" class="btn btn-primary">Add Team Profile</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2 class="card-title">Current Team Directory</h2>
+      <div class="table-wrap mt-2">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Name &amp; Role</th>
+              <th>Department</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in team_list %}
+              <tr>
+                <td class="tabular-nums">{{ m.sort_order }}</td>
+                <td><strong>{{ m.full_name }}</strong><br><span class="meta-line">{{ m.role_title }}</span></td>
+                <td>{{ m.get_department_display }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+{% endif %}
+{% endblock %}

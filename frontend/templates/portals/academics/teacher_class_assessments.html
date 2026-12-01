@@ -1,0 +1,128 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Assessments — {{ school_class.name }}{% endblock %}
+
+{% block portal_body %}
+<div class="flex-between mb-3">
+  <div>
+    <p class="kicker mb-1">{{ school_class.grade_level.name }} &middot; {{ school_class.academic_year.year }}</p>
+    <h2 class="mb-0">{{ school_class.name }} Assessments</h2>
+    <p class="muted-text mb-0">
+      {% if selected_term %}{{ selected_term.name }}{% endif %}
+      {% if selected_term and selected_term.marks_locked %}
+        &middot; <span class="status-text status-red">Term Marks Locked</span>
+      {% endif %}
+    </p>
+  </div>
+  <div class="flex-row">
+    <a href="{% url 'academics:teacher_class_reports' school_class.public_id %}{% if selected_term %}?term={{ selected_term.public_id }}{% endif %}" class="btn btn-secondary btn-sm">Term Reports</a>
+    <a href="{% url 'academics:teacher_home' %}" class="btn btn-secondary btn-sm">All My Classes</a>
+  </div>
+</div>
+
+<div class="grid-2 mb-3">
+  <div class="card">
+    <h3 class="card-title">Create New Assessment</h3>
+    {% if selected_term and selected_term.marks_locked %}
+      <div class="alert alert-warning mb-0">
+        <span>Marks for {{ selected_term.name }} are currently locked by the School Office. New assessments cannot be added.</span>
+      </div>
+    {% else %}
+      <form method="post" class="form-stack">
+        {% csrf_token %}
+        {% if selected_term %}
+          <input type="hidden" name="term" value="{{ selected_term.public_id }}">
+        {% endif %}
+        {{ form.non_field_errors }}
+        <div class="form-group">
+          <label for="id_subject" class="form-label">Subject</label>
+          {{ form.subject }}
+          {{ form.subject.errors }}
+        </div>
+        <div class="form-group">
+          <label for="id_title" class="form-label">Assessment Title</label>
+          {{ form.title }}
+          {{ form.title.errors }}
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="id_assessment_type" class="form-label">Type</label>
+            {{ form.assessment_type }}
+          </div>
+          <div class="form-group">
+            <label for="id_assessed_date" class="form-label">Date</label>
+            {{ form.assessed_date }}
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="id_max_score" class="form-label">Maximum Score</label>
+            {{ form.max_score }}
+            {{ form.max_score.errors }}
+          </div>
+          <div class="form-group">
+            <label for="id_weight_percentage" class="form-label">Weight (%)</label>
+            {{ form.weight_percentage }}
+            {{ form.weight_percentage.errors }}
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Create Assessment &amp; Enter Marks</button>
+      </form>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3 class="card-title">Term Filter &amp; Notes</h3>
+    <form method="get" class="filter-bar mb-2">
+      <div class="form-group">
+        <label for="id_term" class="form-label">Select Term</label>
+        <select id="id_term" name="term" class="form-select">
+          {% for t in terms %}
+            <option value="{{ t.public_id }}" {% if selected_term and selected_term.id == t.id %}selected{% endif %}>{{ t.name }} ({{ t.academic_year.year }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-secondary btn-sm">Load Term</button>
+    </form>
+    <p class="muted-text mb-0">
+      Term subject averages combine recorded assessments using their configured relative weights (for example, 40% Mid-Term + 60% End-of-Term Exam).
+    </p>
+  </div>
+</div>
+
+<div class="card">
+  <h3 class="card-title">Recorded Assessments ({{ assessments|length }})</h3>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Subject</th>
+          <th>Assessment</th>
+          <th>Type</th>
+          <th>Max Score</th>
+          <th>Weight</th>
+          <th>Marks Entered</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in assessments %}
+          <tr>
+            <td><strong>{{ a.subject.name }}</strong></td>
+            <td>{{ a.title }}</td>
+            <td>{{ a.get_assessment_type_display }}</td>
+            <td class="tabular-nums">{{ a.max_score }}</td>
+            <td class="tabular-nums">{{ a.weight_percentage }}%</td>
+            <td class="tabular-nums">{{ a.marks.count }} / {{ active_student_count }}</td>
+            <td>
+              <a href="{% url 'academics:teacher_mark_entry' a.public_id %}" class="btn btn-primary btn-sm">Enter Marks</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="muted-text">No assessments created for this class and term yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

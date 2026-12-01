@@ -1,0 +1,16 @@
+# Pinned core dependencies for Hillside Junior Academy (Django 5.2 LTS)
+asgiref==3.13.0
+cffi==2.1.1
+cryptography==50.0.2
+Django==5.2.19
+django-axes==9.0.0
+nh3==0.3.8
+openpyxl==3.1.5
+pillow==13.0.0
+pycparser==3.12
+PyOTP==2.12.1
+python-dotenv==1.2.4
+qrcode==8.2
+reportlab==4.3.1
+sqlparse==0.6.1
+whitenoise==6.12.0

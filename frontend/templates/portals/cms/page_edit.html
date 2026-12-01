@@ -1,0 +1,159 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Edit Page: {{ page.title }}{% endblock %}
+
+{% block portal_body %}
+<div class="flex-between mb-3">
+  <a href="{% url 'cms:admin_cms_overview' %}" class="btn btn-secondary btn-sm">&larr; Back to CMS Overview</a>
+  <a href="{% url 'cms:page_preview' page.public_id %}" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer">Open Live / Draft Preview</a>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <h2 class="card-title">Page Metadata &amp; Publishing Status</h2>
+    <form method="post" class="form-stack mt-2" data-prevent-double-submit>
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="{{ form.title.id_for_label }}" class="form-label">Page Title</label>
+        {{ form.title }}
+        {{ form.title.errors }}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.subtitle.id_for_label }}" class="form-label">Subtitle</label>
+        {{ form.subtitle }}
+        {{ form.subtitle.errors }}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.meta_title.id_for_label }}" class="form-label">SEO Title</label>
+        {{ form.meta_title }}
+        {{ form.meta_title.errors }}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.meta_description.id_for_label }}" class="form-label">SEO Description</label>
+        {{ form.meta_description }}
+        {{ form.meta_description.errors }}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.status.id_for_label }}" class="form-label">Publishing Status</label>
+        {{ form.status }}
+        {{ form.status.errors }}
+      </div>
+      <button type="submit" name="save_page" class="btn btn-primary">Save Page Settings</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">Add Content Block (Plain Safe Content)</h2>
+    <p class="muted-text">Raw HTML and scripts are automatically stripped. Images are compressed to WebP.</p>
+    <form method="post" enctype="multipart/form-data" class="form-stack mt-2" data-prevent-double-submit>
+      {% csrf_token %}
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="{{ block_form.block_type.id_for_label }}" class="form-label">Block Type</label>
+          {{ block_form.block_type }}
+        </div>
+        <div class="form-group">
+          <label for="{{ block_form.sort_order.id_for_label }}" class="form-label">Display Order</label>
+          {{ block_form.sort_order }}
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="{{ block_form.heading.id_for_label }}" class="form-label">Heading</label>
+        {{ block_form.heading }}
+      </div>
+      <div class="form-group">
+        <label for="{{ block_form.subheading.id_for_label }}" class="form-label">Subheading / Kicker</label>
+        {{ block_form.subheading }}
+      </div>
+      <div class="form-group">
+        <label for="{{ block_form.body.id_for_label }}" class="form-label">Body Text</label>
+        {{ block_form.body }}
+      </div>
+      <div class="form-group">
+        <label for="{{ block_form.image.id_for_label }}" class="form-label">Image (Optional)</label>
+        {{ block_form.image }}
+      </div>
+      <div class="form-group">
+        <label for="{{ block_form.video_url.id_for_label }}" class="form-label">YouTube / Vimeo URL (Optional)</label>
+        {{ block_form.video_url }}
+        {{ block_form.video_url.errors }}
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="{{ block_form.cta_label.id_for_label }}" class="form-label">Button Label</label>
+          {{ block_form.cta_label }}
+        </div>
+        <div class="form-group">
+          <label for="{{ block_form.cta_url.id_for_label }}" class="form-label">Button Link</label>
+          {{ block_form.cta_url }}
+        </div>
+      </div>
+      <label class="checkbox-row">
+        {{ block_form.is_active }}
+        <span>Block Active</span>
+      </label>
+      <button type="submit" name="add_block" class="btn btn-primary">Add Content Block</button>
+    </form>
+  </section>
+</div>
+
+<section class="card mt-3">
+  <h2 class="card-title">Current Page Blocks</h2>
+  <div class="form-stack mt-2">
+    {% for block in blocks %}
+      <div class="card-muted flex-between">
+        <div class="prose-block">
+          <p class="meta-line mb-1">
+            <span>Order {{ block.sort_order }}</span>
+            <span aria-hidden="true">&middot;</span>
+            <span>{{ block.get_block_type_display }}</span>
+          </p>
+          <strong>{{ block.heading|default:"Untitled Block" }}</strong>
+          {% if block.body %}<p class="muted-text mb-0">{{ block.body|truncatewords:28 }}</p>{% endif %}
+        </div>
+        <form method="post" action="{% url 'cms:admin_block_delete' block.public_id %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-secondary btn-sm">Remove Block</button>
+        </form>
+      </div>
+    {% empty %}
+      <p class="muted-text mb-0">No custom content blocks on this page yet.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card mt-3">
+  <h2 class="card-title">Revision History (Undo Changes)</h2>
+  <div class="table-wrap mt-2">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Revision</th>
+          <th>Note</th>
+          <th>Edited By</th>
+          <th>Timestamp</th>
+          <th>Restore</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rev in revisions %}
+          <tr>
+            <td class="tabular-nums"><strong>#{{ rev.revision_number }}</strong></td>
+            <td>{{ rev.note|default:"Saved snapshot" }}</td>
+            <td>{{ rev.created_by.full_name|default:"System Seed" }}</td>
+            <td class="tabular-nums">{{ rev.created_at|date:"d M Y H:i" }}</td>
+            <td>
+              <form method="post" action="{% url 'cms:admin_page_restore_revision' page.public_id rev.public_id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-secondary btn-sm">Restore</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="muted-text">No revisions recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

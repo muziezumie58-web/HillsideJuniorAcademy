@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if cms_page and cms_page.meta_title %}{{ cms_page.meta_title }}{% else %}Ethos &amp; Child Safeguarding — {{ school_profile.school_name }}{% endif %}{% endblock %}
+{% block meta_description %}{% if cms_page and cms_page.meta_description %}{{ cms_page.meta_description }}{% endif %}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="kicker mb-1">Policy &amp; Culture</p>
+    <h1>{{ cms_page.title|default:"Ethos, Child Safeguarding & Governance" }}</h1>
+    <p class="hero-lead mb-0">{{ cms_page.subtitle|default:"Every child deserves a safe, respectful, and calm place to learn." }}</p>
+  </div>
+</section>
+
+{% include "public/includes/about_subnav.html" with subnav="ethos" %}
+{% include "public/includes/cms_blocks.html" %}
+
+<section class="section">
+  <div class="container">
+    <div class="grid-3">
+      <article class="card">
+        <h2 class="card-title">Child Safeguarding</h2>
+        <p class="muted-text mb-0">
+          All staff and volunteers complete background vetting and annual safeguarding training. Visitor access is logged at reception, and medical/pastoral notes are kept strictly confidential.
+        </p>
+      </article>
+      <article class="card">
+        <h2 class="card-title">Positive Discipline Policy</h2>
+        <p class="muted-text mb-0">
+          Hillside maintains a firm zero-corporal-punishment policy. Behaviour guidance emphasizes clear routines, natural consequences, restorative reflection, and parent collaboration.
+        </p>
+      </article>
+      <article class="card">
+        <h2 class="card-title">Parent &amp; SDC Governance</h2>
+        <p class="muted-text mb-0">
+          Our School Development Committee works alongside the Headmistress to guide campus maintenance, transparent financial stewardship, and future school development.
+        </p>
+      </article>
+    </div>
+
+    {% if governing %}
+      <div class="mt-4">
+        <h2>School Development Committee Representatives</h2>
+        <div class="grid-2 mt-2">
+          {% for member in governing %}
+            <article class="card-muted">
+              <h3 class="card-title mb-0">{{ member.full_name }}</h3>
+              <p class="meta-line mb-1">{{ member.role_title }}</p>
+              <p class="muted-text mb-0">{{ member.bio }}</p>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

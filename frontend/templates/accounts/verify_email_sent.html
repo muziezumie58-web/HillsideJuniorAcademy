@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Verify Your Email — {{ school_profile.school_name }}{% endblock %}
+
+{% block content %}
+<section class="auth-page">
+  <div class="container-narrow">
+    <div class="auth-card">
+      <p class="kicker">Email Verification Required</p>
+      <h1>Check your inbox</h1>
+      <p>
+        We have sent a verification link to
+        {% if pending_email %}<strong>{{ pending_email }}</strong>{% else %}your email address{% endif %}.
+        Please click the link within 24 hours to activate your portal access.
+      </p>
+
+      <form method="post" action="{% url 'accounts:resend_verification' %}" class="mt-2">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-secondary">Resend Verification Link</button>
+      </form>
+
+      <div class="mt-3">
+        <a href="{% url 'accounts:login' %}" class="nav-link">Return to Sign In</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

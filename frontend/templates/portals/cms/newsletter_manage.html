@@ -1,0 +1,145 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Newsletters &amp; Email Campaigns{% endblock %}
+
+{% block portal_body %}
+<div class="grid-3 mb-3">
+  <article class="card">
+    <p class="kicker mb-1">Confirmed Subscribers</p>
+    <p class="stat-value mb-0">{{ confirmed_count }}</p>
+  </article>
+  <article class="card">
+    <p class="kicker mb-1">Published Archive Issues</p>
+    <p class="stat-value mb-0">{{ issues|length }}</p>
+  </article>
+  <article class="card">
+    <p class="kicker mb-1">Sent Campaigns</p>
+    <p class="stat-value mb-0">{{ campaigns|length }}</p>
+  </article>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <h2 class="card-title">Publish PDF Newsletter to Archive</h2>
+    <form method="post" enctype="multipart/form-data" class="form-stack mt-2" data-prevent-double-submit>
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="{{ issue_form.title.id_for_label }}" class="form-label">Newsletter Title</label>
+        {{ issue_form.title }}
+        {{ issue_form.title.errors }}
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="{{ issue_form.issue_date.id_for_label }}" class="form-label">Issue Date</label>
+          {{ issue_form.issue_date }}
+        </div>
+        <div class="form-group">
+          <label for="{{ issue_form.status.id_for_label }}" class="form-label">Status</label>
+          {{ issue_form.status }}
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="{{ issue_form.summary.id_for_label }}" class="form-label">Summary</label>
+        {{ issue_form.summary }}
+      </div>
+      <div class="form-group">
+        <label for="{{ issue_form.pdf_file.id_for_label }}" class="form-label">Newsletter PDF</label>
+        {{ issue_form.pdf_file }}
+        {{ issue_form.pdf_file.errors }}
+      </div>
+      <div class="form-group">
+        <label for="{{ issue_form.cover_image.id_for_label }}" class="form-label">Cover Image (Optional)</label>
+        {{ issue_form.cover_image }}
+      </div>
+      <button type="submit" name="upload_issue" class="btn btn-primary">Publish Newsletter PDF</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">Compose &amp; Send Email Campaign</h2>
+    <p class="muted-text">Dispatched only to confirmed opt-in subscribers and/or verified parents with one-click unsubscribe links.</p>
+    <form method="post" class="form-stack mt-2" data-prevent-double-submit>
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="{{ campaign_form.subject.id_for_label }}" class="form-label">Email Subject</label>
+        {{ campaign_form.subject }}
+        {{ campaign_form.subject.errors }}
+      </div>
+      <div class="form-group">
+        <label for="{{ campaign_form.audience.id_for_label }}" class="form-label">Audience</label>
+        {{ campaign_form.audience }}
+      </div>
+      <div class="form-group">
+        <label for="{{ campaign_form.body.id_for_label }}" class="form-label">Plain Email Message</label>
+        {{ campaign_form.body }}
+        {{ campaign_form.body.errors }}
+      </div>
+      <button type="submit" name="send_campaign" class="btn btn-primary">Send Email Campaign</button>
+    </form>
+  </section>
+</div>
+
+<section class="card mt-3">
+  <h2 class="card-title">Subscriber Consent Registry</h2>
+  <div class="table-wrap mt-2">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Subscriber</th>
+          <th>Email</th>
+          <th>Status</th>
+          <th>Consent Timestamp</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for sub in subscribers %}
+          <tr>
+            <td><strong>{{ sub.name }}</strong></td>
+            <td>{{ sub.email }}</td>
+            <td>
+              {% if sub.status == 'confirmed' %}
+                <span class="status-text status-green">{{ sub.get_status_display }}</span>
+              {% elif sub.status == 'pending' %}
+                <span class="status-text status-amber">{{ sub.get_status_display }}</span>
+              {% else %}
+                <span class="status-text status-red">{{ sub.get_status_display }}</span>
+              {% endif %}
+            </td>
+            <td class="tabular-nums">{{ sub.consent_at|date:"d M Y H:i" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="muted-text">No subscribers yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card mt-3">
+  <h2 class="card-title">Recent Campaigns</h2>
+  <div class="table-wrap mt-2">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Sent</th>
+          <th>Subject</th>
+          <th>Audience</th>
+          <th class="tabular-nums">Recipients</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for camp in campaigns %}
+          <tr>
+            <td class="tabular-nums">{{ camp.sent_at|date:"d M Y H:i" }}</td>
+            <td><strong>{{ camp.subject }}</strong></td>
+            <td>{{ camp.get_audience_display }}</td>
+            <td class="tabular-nums">{{ camp.sent_count }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="muted-text">No campaigns sent yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

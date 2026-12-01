@@ -1,0 +1,83 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Manage News &amp; Notices{% endblock %}
+
+{% block portal_body %}
+<div class="mb-3">
+  <a href="{% url 'cms:admin_cms_overview' %}" class="btn btn-secondary btn-sm">&larr; Back to CMS Overview</a>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <h2 class="card-title">Publish News Post or Notice</h2>
+    <form method="post" enctype="multipart/form-data" class="form-stack mt-2" data-prevent-double-submit>
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="{{ form.title.id_for_label }}" class="form-label">Headline</label>
+        {{ form.title }}
+        {{ form.title.errors }}
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="{{ form.category.id_for_label }}" class="form-label">Category</label>
+          {{ form.category }}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.status.id_for_label }}" class="form-label">Status</label>
+          {{ form.status }}
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="{{ form.summary.id_for_label }}" class="form-label">Short Summary</label>
+        {{ form.summary }}
+        {{ form.summary.errors }}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.body.id_for_label }}" class="form-label">Full Article Body</label>
+        {{ form.body }}
+        {{ form.body.errors }}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.cover_image.id_for_label }}" class="form-label">Cover Photo (Auto-compressed to WebP)</label>
+        {{ form.cover_image }}
+        {{ form.cover_image.errors }}
+      </div>
+      <button type="submit" class="btn btn-primary">Save &amp; Publish Notice</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">Published &amp; Draft Articles</h2>
+    <div class="table-wrap mt-2">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Status</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in posts %}
+            <tr>
+              <td><a href="{{ p.get_absolute_url }}" target="_blank" rel="noopener noreferrer"><strong>{{ p.title }}</strong></a></td>
+              <td>{{ p.get_category_display }}</td>
+              <td>
+                {% if p.status == 'published' %}
+                  <span class="status-text status-green">{{ p.get_status_display }}</span>
+                {% else %}
+                  <span class="status-text status-amber">{{ p.get_status_display }}</span>
+                {% endif %}
+              </td>
+              <td class="tabular-nums">{{ p.published_at|date:"d M Y" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="muted-text">No news posts yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,1 @@
+"""School configuration app package."""

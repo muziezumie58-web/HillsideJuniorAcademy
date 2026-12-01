@@ -1,0 +1,122 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}{{ student.full_name }} — Report Cards{% endblock %}
+
+{% block portal_body %}
+<div class="flex-between mb-3">
+  <div>
+    <p class="kicker mb-1">{{ student.student_number }}</p>
+    <h2 class="mb-0">{{ student.full_name }} — Academic Report Cards</h2>
+    <p class="muted-text mb-0">
+      {% if student.current_class %}{{ student.current_class.name }} ({{ student.current_class.grade_level.name }}){% endif %}
+    </p>
+  </div>
+  <div class="flex-row">
+    <a href="{% url 'attendance:parent_child_attendance' student.public_id %}" class="btn btn-secondary btn-sm">Attendance History</a>
+    <a href="{% url 'students:parent_child_detail' student.public_id %}" class="btn btn-secondary btn-sm">Learner Profile</a>
+  </div>
+</div>
+
+{% if released_reports %}
+  <div class="card mb-3">
+    <div class="flex-between mb-2">
+      <div>
+        <h3 class="card-title mb-0">{{ active_report.term.name }}, {{ active_report.term.academic_year.year }} Report Card</h3>
+        <p class="muted-text mb-0">
+          Released on {{ active_report.released_at|date:"d M Y" }} &middot;
+          Conduct: <strong>{{ active_report.conduct_grade }}</strong> &middot;
+          Effort: <strong>{{ active_report.effort_grade }}</strong>
+        </p>
+      </div>
+      <div class="flex-row">
+        {% if released_reports|length > 1 %}
+          <form method="get" class="filter-bar">
+            <select name="report" class="form-select" aria-label="Select term report">
+              {% for r in released_reports %}
+                <option value="{{ r.public_id }}" {% if active_report.id == r.id %}selected{% endif %}>{{ r.term.name }} ({{ r.term.academic_year.year }})</option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-secondary btn-sm">View</button>
+          </form>
+        {% endif %}
+        <a href="{% url 'academics:parent_report_pdf' student.public_id active_report.public_id %}" class="btn btn-primary btn-sm">Download Official PDF Report Card</a>
+      </div>
+    </div>
+
+    {% if summary %}
+      <div class="grid-3 mb-3">
+        <div class="card-muted">
+          <p class="kicker mb-1">Overall Term Average</p>
+          <p class="stat-value mb-0">
+            {% if summary.overall_average is not None %}{{ summary.overall_average }}%{% else %}—{% endif %}
+          </p>
+          <span class="status-text status-green">Grade {{ summary.overall_grade }} &middot; {{ summary.overall_remark }}</span>
+        </div>
+        <div class="card-muted">
+          <p class="kicker mb-1">Term Attendance Rate</p>
+          <p class="stat-value mb-0">{{ summary.attendance.attendance_rate }}%</p>
+          <span class="muted-text">{{ summary.attendance.present }} present / {{ summary.attendance.total_days }} days</span>
+        </div>
+        <div class="card-muted">
+          <p class="kicker mb-1">Next Term Opens</p>
+          <p class="stat-value stat-value-sm mb-0">
+            {% if active_report.next_term_begins %}{{ active_report.next_term_begins|date:"d M Y" }}{% else %}TBA{% endif %}
+          </p>
+          <span class="muted-text">Official school calendar</span>
+        </div>
+      </div>
+
+      <div class="table-wrap mb-3">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>Assessments</th>
+              <th>Term %</th>
+              <th>Grade</th>
+              <th>Descriptor</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in summary.subject_rows %}
+              <tr>
+                <td><strong>{{ row.subject.name }}</strong></td>
+                <td>
+                  {% for entry in row.assessments %}
+                    {% if entry.score is not None %}
+                      <div>{{ entry.assessment.title }}: {{ entry.score }}/{{ entry.max_score }} ({{ entry.percentage }}%)</div>
+                    {% endif %}
+                  {% empty %}
+                    <span class="muted-text">No assessments recorded</span>
+                  {% endfor %}
+                </td>
+                <td class="tabular-nums"><strong>{% if row.average_pct is not None %}{{ row.average_pct }}%{% else %}—{% endif %}</strong></td>
+                <td><strong>{{ row.grade_symbol }}</strong></td>
+                <td>{{ row.grade_remark }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+
+    <div class="grid-2">
+      <div class="card-muted">
+        <h4 class="card-title">Class Teacher's Comment</h4>
+        <p class="mb-0">{{ active_report.class_teacher_comment|default:"Satisfactory progress recorded." }}</p>
+      </div>
+      <div class="card-muted">
+        <h4 class="card-title">Headmistress's Comment</h4>
+        <p class="mb-0">{{ active_report.headmistress_comment|default:"Well done this term." }}</p>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <div class="card">
+    <h3 class="card-title">No Released Report Cards Yet</h3>
+    <p class="muted-text mb-0">
+      End-of-term report cards appear here automatically once reviewed and released by the Headmistress.
+    </p>
+  </div>
+{% endif %}
+{% endblock %}

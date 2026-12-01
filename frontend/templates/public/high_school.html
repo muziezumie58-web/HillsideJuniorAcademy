@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if cms_page and cms_page.meta_title %}{{ cms_page.meta_title }}{% else %}Hillside High School (Coming Soon) — {{ school_profile.school_name }}{% endif %}{% endblock %}
+{% block meta_description %}{% if cms_page and cms_page.meta_description %}{{ cms_page.meta_description }}{% endif %}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="kicker mb-1">Future Secondary Pathway</p>
+    <h1>{{ cms_page.title|default:"Hillside High School (Coming Soon)" }}</h1>
+    <p class="hero-lead mb-0">{{ cms_page.subtitle|default:"Seamless academic continuity from Grade 7 into Forms 1–6." }}</p>
+  </div>
+</section>
+
+<nav class="subnav-strip" aria-label="Academics sections">
+  <div class="container">
+    <div class="subnav-list">
+      <a href="{% url 'cms:academics' %}" class="subnav-link">Primary Curriculum (Grades 1 – 7)</a>
+      <a href="{% url 'cms:high_school' %}" class="subnav-link is-active">Coming Soon: Hillside High School</a>
+    </div>
+  </div>
+</nav>
+
+{% include "public/includes/cms_blocks.html" %}
+
+<section class="section">
+  <div class="container">
+    <div class="grid-2">
+      <div class="form-stack">
+        <div class="card">
+          <h2>Why Hillside High School</h2>
+          <p class="muted-text">
+            Families asked for the same calm discipline, small class sizes, and transparent parent communication that define our primary campus to continue through secondary school.
+          </p>
+          <p class="muted-text mb-0">
+            Our planned Form 1–6 pathway will prepare learners for ZIMSEC and Cambridge examinations alongside sciences, ICT, humanities, and leadership service.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>Planned Secondary Forms</h3>
+          <div class="table-wrap mt-2">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Form Level</th>
+                  <th class="tabular-nums">Target Class Size</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for frm in planned_forms %}
+                  <tr>
+                    <td><strong>{{ frm.name }}</strong></td>
+                    <td class="tabular-nums">{{ frm.capacity }} learners</td>
+                    <td><span class="status-text status-amber">Opening Soon</span></td>
+                  </tr>
+                {% empty %}
+                  <tr>
+                    <td colspan="3" class="muted-text">Forms 1–6 roadmap under preparation.</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Register Interest / Priority Waitlist</h2>
+        <p class="muted-text">
+          Current Hillside families and prospective families can join the waitlist for Form 1–6 intake updates and priority assessment invitations.
+        </p>
+
+        <form method="post" action="{% url 'cms:high_school' %}" class="form-stack mt-2" data-prevent-double-submit>
+          {% csrf_token %}
+          {{ form.website_url }}
+          {% if form.non_field_errors %}
+            <ul class="form-errors">{% for err in form.non_field_errors %}<li>{{ err }}</li>{% endfor %}</ul>
+          {% endif %}
+
+          <div class="form-group">
+            <label for="{{ form.parent_name.id_for_label }}" class="form-label">Parent / Guardian Full Name</label>
+            {{ form.parent_name }}
+            {{ form.parent_name.errors }}
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="{{ form.email.id_for_label }}" class="form-label">Email Address</label>
+              {{ form.email }}
+              {{ form.email.errors }}
+            </div>
+            <div class="form-group">
+              <label for="{{ form.phone.id_for_label }}" class="form-label">Phone / WhatsApp</label>
+              {{ form.phone }}
+              {{ form.phone.errors }}
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="{{ form.child_name.id_for_label }}" class="form-label">Child's Full Name</label>
+              {{ form.child_name }}
+              {{ form.child_name.errors }}
+            </div>
+            <div class="form-group">
+              <label for="{{ form.current_grade.id_for_label }}" class="form-label">Current Grade &amp; School</label>
+              {{ form.current_grade }}
+              {{ form.current_grade.errors }}
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="{{ form.target_form.id_for_label }}" class="form-label">Intended Form</label>
+              {{ form.target_form }}
+              {{ form.target_form.errors }}
+            </div>
+            <div class="form-group">
+              <label for="{{ form.intended_year.id_for_label }}" class="form-label">Intended Entry Year</label>
+              {{ form.intended_year }}
+              {{ form.intended_year.errors }}
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="{{ form.notes.id_for_label }}" class="form-label">Questions or Subject Interests (Optional)</label>
+            {{ form.notes }}
+            {{ form.notes.errors }}
+          </div>
+          <label class="checkbox-row">
+            {{ form.data_consent }}
+            <span>{{ form.data_consent.label }}</span>
+          </label>
+          {{ form.data_consent.errors }}
+
+          <button type="submit" class="btn btn-primary">Join High School Waitlist</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Admin Portal{% endblock %}
+
+{% block portal_body %}
+<div class="grid-4 mb-3">
+  <div class="card">
+    <p class="kicker">Active Students</p>
+    <p class="stat-value">{{ stats.active_students }}</p>
+    <a href="{% url 'students:admin_student_list' %}" class="nav-link">Open Directory &rarr;</a>
+  </div>
+  <div class="card">
+    <p class="kicker">Active Classes</p>
+    <p class="stat-value">{{ stats.active_classes }}</p>
+    <a href="{% url 'students:admin_classes' %}" class="nav-link">Manage Classes &rarr;</a>
+  </div>
+  <div class="card">
+    <p class="kicker">Linked Parents</p>
+    <p class="stat-value">{{ stats.linked_parents_count }}</p>
+    <span class="muted-text">Verified portal links</span>
+  </div>
+  <div class="card">
+    <p class="kicker">Medical Alerts</p>
+    <p class="stat-value">{{ stats.medical_alert_students }}</p>
+    <span class="muted-text">Encrypted health notes</span>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <h2 class="card-title">Quick Office Actions</h2>
+  <div class="flex-row mt-2">
+    <a href="{% url 'students:admin_student_create' %}" class="btn btn-primary btn-sm">Enroll New Student</a>
+    <a href="{% url 'accounts:admin_teacher_create' %}" class="btn btn-secondary btn-sm">Create Teacher Account</a>
+    <a href="{% url 'students:admin_student_list' %}" class="btn btn-secondary btn-sm">Student Directory &amp; Link Codes</a>
+    <a href="{% url 'students:admin_classes' %}" class="btn btn-secondary btn-sm">Classes &amp; Subject Teachers</a>
+    <a href="{% url 'attendance:admin_overview' %}" class="btn btn-secondary btn-sm">Attendance Oversight</a>
+    <a href="{% url 'academics:admin_overview' %}" class="btn btn-secondary btn-sm">Academics &amp; Report Cards ({{ stats.pending_reports }} pending)</a>
+    <a href="{% url 'finance:fee_structure_list' %}" class="btn btn-secondary btn-sm">Fees &amp; Invoices</a>
+    <a href="{% url 'staff:staff_list' %}" class="btn btn-secondary btn-sm">Staff &amp; Payroll</a>
+    <a href="{% url 'notifications:list' %}" class="btn btn-secondary btn-sm">Notifications</a>
+    <a href="{% url 'students:admin_rollover' %}" class="btn btn-secondary btn-sm">End-of-Year Rollover</a>
+    <a href="{% url 'students:admin_student_export_csv' %}" class="btn btn-secondary btn-sm">Export Roster CSV</a>
+  </div>
+</div>
+
+<div class="grid-2 mb-3">
+  <div class="card">
+    <h2>Academic Calendar</h2>
+    <div class="table-wrap mt-2">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Term</th>
+            <th>Start</th>
+            <th>End</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for year in academic_years %}
+            {% for term in year.terms.all %}
+              <tr>
+                <td>{{ term.name }} ({{ year.year }})</td>
+                <td class="tabular-nums">{{ term.start_date|date:"d M Y" }}</td>
+                <td class="tabular-nums">{{ term.end_date|date:"d M Y" }}</td>
+                <td>
+                  {% if term.is_current %}
+                    <span class="status-text status-green">Current</span>
+                  {% else %}
+                    <span class="muted-text">Scheduled</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          {% empty %}
+            <tr><td colspan="4" class="muted-text">No academic years configured.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="flex-between mb-2">
+      <h2 class="mb-0">Recent Audit Activity</h2>
+      <a href="{% url 'audit:log_list' %}" class="btn btn-secondary btn-sm">View Full Log</a>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>When</th>
+            <th>Action</th>
+            <th>Actor</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in recent_audit_logs %}
+            <tr>
+              <td class="tabular-nums">{{ log.created_at|date:"d M H:i" }}</td>
+              <td>{{ log.get_action_display }}</td>
+              <td>{{ log.actor_email|default:"system" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3" class="muted-text">No audit events recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

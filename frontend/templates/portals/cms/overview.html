@@ -1,0 +1,112 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Website &amp; CMS{% endblock %}
+
+{% block portal_body %}
+<div class="grid-4">
+  <article class="card">
+    <p class="kicker mb-1">Unread Messages</p>
+    <p class="stat-value mb-1">{{ unread_messages }}</p>
+    <a href="{% url 'cms:admin_inbox' %}" class="nav-link">Open Inbox &rarr;</a>
+  </article>
+  <article class="card">
+    <p class="kicker mb-1">Pending School Tours</p>
+    <p class="stat-value mb-1">{{ pending_tours }}</p>
+    <a href="{% url 'cms:admin_inbox' %}#tours" class="nav-link">Manage Tours &rarr;</a>
+  </article>
+  <article class="card">
+    <p class="kicker mb-1">High School Waitlist</p>
+    <p class="stat-value mb-1">{{ high_school_waitlist }}</p>
+    <a href="{% url 'cms:admin_inbox' %}#high-school" class="nav-link">View Waitlist &rarr;</a>
+  </article>
+  <article class="card">
+    <p class="kicker mb-1">Published Content</p>
+    <p class="stat-value stat-value-sm mb-1">{{ news_count }} news &middot; {{ events_count }} events &middot; {{ albums_count }} albums</p>
+    <a href="{% url 'cms:admin_news_manage' %}" class="nav-link">Manage Updates &rarr;</a>
+  </article>
+</div>
+
+<div class="card mt-3">
+  <h2 class="card-title">CMS Workspaces</h2>
+  <div class="flex-row mt-2">
+    <a href="{% url 'cms:admin_news_manage' %}" class="btn btn-secondary btn-sm">News &amp; Public Notices</a>
+    <a href="{% url 'cms:admin_events_manage' %}" class="btn btn-secondary btn-sm">Events Calendar</a>
+    <a href="{% url 'cms:admin_gallery_manage' %}" class="btn btn-secondary btn-sm">Photo Gallery</a>
+    <a href="{% url 'cms:admin_downloads_manage' %}" class="btn btn-secondary btn-sm">Downloads &amp; PDFs</a>
+    <a href="{% url 'cms:admin_directory_manage' %}" class="btn btn-secondary btn-sm">Team, Facilities, FAQs &amp; Careers</a>
+    <a href="{% url 'newsletter:admin_manage' %}" class="btn btn-secondary btn-sm">Newsletters &amp; Campaigns</a>
+    <a href="{% url 'cms:admin_inbox' %}" class="btn btn-primary btn-sm">Inquiries &amp; Tours</a>
+  </div>
+</div>
+
+<div class="card mt-3">
+  <div class="flex-between mb-2">
+    <h2 class="card-title mb-0">Editable Public Pages</h2>
+    <span class="muted-text">Draft / Published states with undoable revisions</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Page</th>
+          <th>Section</th>
+          <th>Status</th>
+          <th>Last Updated</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in pages %}
+          <tr>
+            <td><strong>{{ p.title }}</strong><br><span class="meta-line font-mono">/{{ p.slug }}</span></td>
+            <td>{{ p.get_nav_section_display }}</td>
+            <td>
+              {% if p.status == 'published' %}
+                <span class="status-text status-green">{{ p.get_status_display }}</span>
+              {% else %}
+                <span class="status-text status-amber">{{ p.get_status_display }}</span>
+              {% endif %}
+            </td>
+            <td class="tabular-nums">{{ p.updated_at|date:"d M Y H:i" }}</td>
+            <td>
+              <div class="flex-row">
+                <a href="{% url 'cms:admin_page_edit' p.public_id %}" class="btn btn-secondary btn-sm">Edit</a>
+                <a href="{% url 'cms:page_preview' p.public_id %}" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer">Preview</a>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="muted-text">No CMS pages configured yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card mt-3">
+  <h2 class="card-title">Privacy-Friendly Page Traffic (Aggregate Daily Counts)</h2>
+  <p class="muted-text">Stores aggregate path totals only—no cookies, tracking profiles, or visitor IPs.</p>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Path</th>
+          <th class="tabular-nums">Views</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in recent_metrics %}
+          <tr>
+            <td class="tabular-nums">{{ m.date|date:"d M Y" }}</td>
+            <td class="font-mono">{{ m.path }}</td>
+            <td class="tabular-nums">{{ m.view_count }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3" class="muted-text">No public visits recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

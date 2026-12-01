@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if cms_page and cms_page.meta_title %}{{ cms_page.meta_title }}{% else %}Meet the Team — {{ school_profile.school_name }}{% endif %}{% endblock %}
+{% block meta_description %}{% if cms_page and cms_page.meta_description %}{{ cms_page.meta_description }}{% endif %}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="kicker mb-1">Our Educators &amp; Staff</p>
+    <h1>{{ cms_page.title|default:"Meet the Team" }}</h1>
+    <p class="hero-lead mb-0">{{ cms_page.subtitle|default:"Dedicated educators, support staff, and parent governors guiding every learner." }}</p>
+  </div>
+</section>
+
+{% include "public/includes/about_subnav.html" with subnav="team" %}
+{% include "public/includes/cms_blocks.html" %}
+
+<section class="section">
+  <div class="container form-stack">
+    {% if leadership %}
+      <div>
+        <h2>School Leadership</h2>
+        <div class="grid-3 mt-2">
+          {% for member in leadership %}
+            <article class="media-card">
+              <div class="media-thumb media-thumb-square">
+                {% if member.photo_url %}
+                  <img src="{{ member.photo_url }}" alt="{{ member.full_name }}" loading="lazy">
+                {% else %}
+                  <div class="media-fallback">{{ member.full_name }}</div>
+                {% endif %}
+              </div>
+              <div class="media-card-body">
+                <h3 class="card-title mb-0">{{ member.full_name }}</h3>
+                <p class="meta-line mb-0">{{ member.role_title }}</p>
+                <p class="muted-text mb-0">{{ member.bio }}</p>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    {% if teaching %}
+      <div class="mt-3">
+        <h2>Teaching Faculty</h2>
+        <div class="grid-3 mt-2">
+          {% for member in teaching %}
+            <article class="media-card">
+              <div class="media-thumb media-thumb-square">
+                {% if member.photo_url %}
+                  <img src="{{ member.photo_url }}" alt="{{ member.full_name }}" loading="lazy">
+                {% else %}
+                  <div class="media-fallback">{{ member.role_title }}</div>
+                {% endif %}
+              </div>
+              <div class="media-card-body">
+                <h3 class="card-title mb-0">{{ member.full_name }}</h3>
+                <p class="meta-line mb-0">{{ member.role_title }}</p>
+                <p class="muted-text mb-0">{{ member.bio }}</p>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    {% if support or governing %}
+      <div class="mt-3">
+        <h2>Administration &amp; School Development Committee</h2>
+        <div class="grid-3 mt-2">
+          {% for member in support %}
+            <article class="card">
+              <p class="kicker mb-1">{{ member.get_department_display }}</p>
+              <h3 class="card-title mb-0">{{ member.full_name }}</h3>
+              <p class="meta-line mb-1">{{ member.role_title }}</p>
+              <p class="muted-text mb-0">{{ member.bio }}</p>
+            </article>
+          {% endfor %}
+          {% for member in governing %}
+            <article class="card">
+              <p class="kicker mb-1">{{ member.get_department_display }}</p>
+              <h3 class="card-title mb-0">{{ member.full_name }}</h3>
+              <p class="meta-line mb-1">{{ member.role_title }}</p>
+              <p class="muted-text mb-0">{{ member.bio }}</p>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

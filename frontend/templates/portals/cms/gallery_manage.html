@@ -1,0 +1,87 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Manage Photo Gallery{% endblock %}
+
+{% block portal_body %}
+<div class="mb-3">
+  <a href="{% url 'cms:admin_cms_overview' %}" class="btn btn-secondary btn-sm">&larr; Back to CMS Overview</a>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <h2 class="card-title">Create Photo Album</h2>
+    <p class="muted-text">Choose Public or Parents-Only visibility and auto-compress uploaded cover photos to WebP.</p>
+    <form method="post" enctype="multipart/form-data" class="form-stack mt-2" data-prevent-double-submit>
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="{{ form.title.id_for_label }}" class="form-label">Album Title</label>
+        {{ form.title }}
+        {{ form.title.errors }}
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="{{ form.visibility.id_for_label }}" class="form-label">Visibility</label>
+          {{ form.visibility }}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.status.id_for_label }}" class="form-label">Status</label>
+          {{ form.status }}
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="{{ form.event_date.id_for_label }}" class="form-label">Event Date</label>
+        {{ form.event_date }}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.description.id_for_label }}" class="form-label">Description</label>
+        {{ form.description }}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.cover_image.id_for_label }}" class="form-label">Cover Image (Optional)</label>
+        {{ form.cover_image }}
+        {{ form.cover_image.errors }}
+      </div>
+      <div class="form-group">
+        <label for="{{ form.video_url.id_for_label }}" class="form-label">YouTube / Vimeo Video Link (Optional)</label>
+        {{ form.video_url }}
+        {{ form.video_url.errors }}
+      </div>
+      <button type="submit" class="btn btn-primary">Create Album &amp; Upload Photos</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">Existing Albums</h2>
+    <div class="table-wrap mt-2">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Album</th>
+            <th>Visibility</th>
+            <th class="tabular-nums">Photos</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for album in albums %}
+            <tr>
+              <td><strong>{{ album.title }}</strong><br><span class="meta-line">{{ album.event_date|date:"d M Y" }}</span></td>
+              <td>
+                {% if album.visibility == 'parents_only' %}
+                  <span class="status-text status-amber">Parents Only</span>
+                {% else %}
+                  <span class="status-text status-green">Public</span>
+                {% endif %}
+              </td>
+              <td class="tabular-nums">{{ album.photos.count }}</td>
+              <td><a href="{% url 'cms:admin_gallery_album_photos' album.public_id %}" class="btn btn-secondary btn-sm">Manage Photos</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="muted-text">No gallery albums created yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

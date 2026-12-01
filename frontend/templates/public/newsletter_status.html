@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Newsletter Subscription Status — {{ school_profile.school_name }}{% endblock %}
+
+{% block content %}
+<section class="auth-page">
+  <div class="container-narrow">
+    <div class="auth-card">
+      {% if mode == 'confirm' %}
+        {% if status == 'success' %}
+          <p class="status-text status-green mb-2">Subscription Confirmed</p>
+          <h1>You are subscribed</h1>
+          <p class="muted-text">
+            Thank you for confirming your email address. You will now receive term newsletters and official school notices from {{ school_profile.school_name }}.
+          </p>
+        {% else %}
+          <p class="status-text status-red mb-2">Confirmation Link Invalid</p>
+          <h1>Link expired or invalid</h1>
+          <p class="muted-text">
+            This confirmation link has expired or is no longer valid. Please submit your email again on our newsletter page.
+          </p>
+        {% endif %}
+      {% else %}
+        {% if status == 'success' %}
+          <p class="status-text status-amber mb-2">Unsubscribed</p>
+          <h1>You have been unsubscribed</h1>
+          <p class="muted-text">
+            Your email address has been removed from {{ school_profile.school_name }} newsletter dispatches. You can re-subscribe at any time.
+          </p>
+        {% else %}
+          <p class="status-text status-red mb-2">Unsubscribe Link Invalid</p>
+          <h1>Unable to process link</h1>
+          <p class="muted-text">
+            This unsubscribe link could not be verified. Please contact {{ school_profile.email }} if you need assistance.
+          </p>
+        {% endif %}
+      {% endif %}
+
+      <div class="flex-row mt-3">
+        <a href="{% url 'newsletter:archive' %}" class="btn btn-primary btn-sm">Newsletter Archive</a>
+        <a href="{% url 'public_home' %}" class="btn btn-secondary btn-sm">Return Home</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,29 @@
+# Node / Container tooling
+node_modules/
+dist/
+*.local
+.playwright-cli/
+/.venv/
+/.aistudio/
+
+# Python & Django
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+backend/.venv/
+backend/.env
+backend/db.sqlite3
+backend/staticfiles/
+backend/media/
+backend/private_media/
+backend/backups/
+*.log
+.coverage
+htmlcov/
+
+# OS / Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

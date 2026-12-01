@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Events &amp; Term Calendar — {{ school_profile.school_name }}{% endblock %}
+{% block meta_description %}Upcoming school events, term opening and closing dates, and downloadable .ics calendar invites.{% endblock %}
+
+{% block extra_head %}
+  {% if event_schemas_json %}
+    <script type="application/ld+json">{{ event_schemas_json|safe }}</script>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="kicker mb-1">Academic Year &amp; Community</p>
+    <h1>Events &amp; Term Calendar</h1>
+    <p class="hero-lead mb-0">View upcoming school dates in list or monthly grid format, and save events directly to your phone calendar.</p>
+  </div>
+</section>
+
+<nav class="subnav-strip" aria-label="News and Calendar sections">
+  <div class="container">
+    <div class="subnav-list">
+      <a href="{% url 'cms:news_list' %}" class="subnav-link">News &amp; Notices</a>
+      <a href="{% url 'cms:events_calendar' %}" class="subnav-link is-active">Events &amp; Term Calendar</a>
+      <a href="{% url 'newsletter:archive' %}" class="subnav-link">Newsletter Archive</a>
+      <a href="{% url 'cms:downloads' %}" class="subnav-link">Downloads &amp; Forms</a>
+    </div>
+  </div>
+</nav>
+
+<section class="section">
+  <div class="container">
+    <div class="flex-between mb-3">
+      <div class="filter-tabs" role="navigation" aria-label="Calendar view mode">
+        <a href="?view=list&year={{ year }}&month={{ month }}" class="filter-tab {% if view_mode != 'calendar' %}is-active{% endif %}">List View</a>
+        <a href="?view=calendar&year={{ year }}&month={{ month }}" class="filter-tab {% if view_mode == 'calendar' %}is-active{% endif %}">Month Grid View</a>
+      </div>
+
+      {% if view_mode == 'calendar' %}
+        <div class="flex-row">
+          <a href="?view=calendar&year={{ prev_year }}&month={{ prev_month }}" class="btn btn-secondary btn-sm">&larr; Previous Month</a>
+          <strong>{{ month_name }}</strong>
+          <a href="?view=calendar&year={{ next_year }}&month={{ next_month }}" class="btn btn-secondary btn-sm">Next Month &rarr;</a>
+        </div>
+      {% endif %}
+    </div>
+
+    {% if view_mode == 'calendar' %}
+      <div class="table-wrap">
+        <div class="calendar-grid" role="grid" aria-label="{{ month_name }} school events">
+          <div class="calendar-head">Mon</div>
+          <div class="calendar-head">Tue</div>
+          <div class="calendar-head">Wed</div>
+          <div class="calendar-head">Thu</div>
+          <div class="calendar-head">Fri</div>
+          <div class="calendar-head">Sat</div>
+          <div class="calendar-head">Sun</div>
+
+          {% for week in month_weeks %}
+            {% for cell in week %}
+              <div class="calendar-cell {% if cell.day == 0 %}calendar-cell-empty{% endif %}">
+                {% if cell.day %}
+                  <span class="calendar-day-num tabular-nums">{{ cell.day }}</span>
+                  {% for ev in cell.events %}
+                    <a href="{% url 'cms:event_ics' ev.slug %}" class="calendar-event-item" title="Download calendar invite: {{ ev.title }}">
+                      {{ ev.title }}
+                    </a>
+                  {% endfor %}
+                {% endif %}
+              </div>
+            {% endfor %}
+          {% endfor %}
+        </div>
+      </div>
+    {% else %}
+      <div class="grid-2">
+        {% for ev in events %}
+          <article class="card">
+            <p class="meta-line mb-1">
+              <span>{{ ev.get_event_type_display }}</span>
+              <span aria-hidden="true">&middot;</span>
+              <time datetime="{{ ev.start_datetime|date:'c' }}">{{ ev.start_datetime|date:"D, d M Y · H:i" }}</time>
+            </p>
+            <h2 class="card-title">{{ ev.title }}</h2>
+            <p class="muted-text mb-1">Location: {{ ev.location }}</p>
+            {% if ev.description %}<p class="muted-text">{{ ev.description }}</p>{% endif %}
+            <a href="{% url 'cms:event_ics' ev.slug %}" class="btn btn-secondary btn-sm">Add to Calendar (.ics)</a>
+          </article>
+        {% empty %}
+          <p class="muted-text">No upcoming events published.</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section section-muted">
+  <div class="container">
+    <h2>Official Term Dates</h2>
+    <div class="table-wrap mt-2">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Academic Year</th>
+            <th>Term</th>
+            <th>Starts</th>
+            <th>Ends</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for term in terms %}
+            <tr>
+              <td class="tabular-nums">{{ term.academic_year.year }}</td>
+              <td><strong>{{ term.name }}</strong></td>
+              <td class="tabular-nums">{{ term.start_date|date:"d M Y" }}</td>
+              <td class="tabular-nums">{{ term.end_date|date:"d M Y" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="muted-text">No term dates published yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

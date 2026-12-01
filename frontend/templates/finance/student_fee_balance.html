@@ -1,0 +1,22 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Fees — {{ student.full_name }}{% endblock %}
+{% block portal_body %}
+<div class="flex-between mb-2">
+  <div><h2 class="mb-0">{{ student.full_name }}</h2><p class="muted-text mb-0">Fee account and invoice history</p></div>
+</div>
+<div class="grid-2 mb-3">
+  <div class="card"><p class="kicker">Payments Recorded</p><p class="stat-value">{{ amount_paid }}</p></div>
+  <div class="card"><p class="kicker">Balance Due</p><p class="stat-value">{{ balance_due }}</p></div>
+</div>
+<div class="card table-wrap">
+  <table class="data-table">
+    <thead><tr><th>Invoice</th><th>Due Date</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for invoice in invoices %}
+        <tr><td><a class="nav-link" href="{% url 'finance:invoice_detail' invoice.pk %}">{{ invoice.reference_number }}</a></td><td>{{ invoice.date_due|date:"d M Y" }}</td><td>{{ invoice.currency }} {{ invoice.base_amount }}</td><td>{{ invoice.currency }} {{ invoice.amount_paid }}</td><td>{{ invoice.currency }} {{ invoice.amount_due }}</td><td>{{ invoice.get_status_display }}</td></tr>
+      {% empty %}<tr><td colspan="6" class="muted-text">No fee invoices have been issued.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

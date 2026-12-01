@@ -1,0 +1,111 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}School Attendance Oversight{% endblock %}
+
+{% block portal_body %}
+<div class="flex-between mb-3">
+  <div>
+    <h2 class="mb-0">School-Wide Daily Attendance</h2>
+    <p class="muted-text mb-0">Daily register completion and absence follow-up across all classes for {{ selected_date|date:"l, d M Y" }}.</p>
+  </div>
+  <form method="get" class="filter-bar">
+    <div class="form-group">
+      <label for="id_date" class="form-label">Inspect Date</label>
+      <input type="date" id="id_date" name="date" value="{{ selected_date|date:'Y-m-d' }}" class="form-input">
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm">View Date</button>
+  </form>
+</div>
+
+<div class="grid-4 mb-3">
+  <div class="card">
+    <p class="kicker">Enrolled Learners</p>
+    <p class="stat-value">{{ totals.students }}</p>
+  </div>
+  <div class="card">
+    <p class="kicker">Present</p>
+    <p class="stat-value">{{ totals.present }}</p>
+    <span class="status-text status-green">In Class</span>
+  </div>
+  <div class="card">
+    <p class="kicker">Late Arrivals</p>
+    <p class="stat-value">{{ totals.late }}</p>
+    <span class="status-text status-amber">Late</span>
+  </div>
+  <div class="card">
+    <p class="kicker">Absent</p>
+    <p class="stat-value">{{ totals.absent }}</p>
+    <span class="status-text status-red">Unexcused / Absent</span>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <h3 class="card-title">Attendance by Class ({{ selected_date|date:"d M Y" }})</h3>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Class / Stream</th>
+          <th>Class Teacher</th>
+          <th>Marked</th>
+          <th>Present</th>
+          <th>Late</th>
+          <th>Absent</th>
+          <th>Excused</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in class_summaries %}
+          <tr>
+            <td><strong>{{ row.school_class.name }}</strong></td>
+            <td>{% if row.school_class.class_teacher %}{{ row.school_class.class_teacher.full_name }}{% else %}Unassigned{% endif %}</td>
+            <td class="tabular-nums">{{ row.marked_count }} / {{ row.active_count }}</td>
+            <td class="tabular-nums">{{ row.present }}</td>
+            <td class="tabular-nums">{{ row.late }}</td>
+            <td class="tabular-nums">{{ row.absent }}</td>
+            <td class="tabular-nums">{{ row.excused }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="muted-text">No active classes found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h3 class="card-title">Absences &amp; Late Arrivals Follow-Up</h3>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Learner</th>
+          <th>Class</th>
+          <th>Status</th>
+          <th>Reason / Note</th>
+          <th>Recorded By</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rec in flagged_records %}
+          <tr>
+            <td><strong>{{ rec.student.full_name }}</strong></td>
+            <td>{{ rec.school_class.name }}</td>
+            <td>
+              {% if rec.status == 'absent' %}
+                <span class="status-text status-red">Absent</span>
+              {% else %}
+                <span class="status-text status-amber">Late</span>
+              {% endif %}
+            </td>
+            <td>{{ rec.reason|default:"No note recorded" }}</td>
+            <td>{% if rec.recorded_by %}{{ rec.recorded_by.full_name }}{% else %}—{% endif %}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="muted-text">No absences or late arrivals recorded for this date.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

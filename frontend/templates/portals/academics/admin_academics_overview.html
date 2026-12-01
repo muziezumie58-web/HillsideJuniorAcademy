@@ -1,0 +1,209 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Academics &amp; Report Approvals{% endblock %}
+
+{% block portal_body %}
+<div class="flex-between mb-3">
+  <div>
+    <h2 class="mb-0">Report Card Review, Release &amp; Grading Scale</h2>
+    <p class="muted-text mb-0">
+      {% if selected_term %}
+        {{ selected_term.name }} ({{ selected_term.academic_year.year }}) &middot;
+        {% if selected_term.marks_locked %}
+          <span class="status-text status-red">Marks Locked</span>
+        {% else %}
+          <span class="status-text status-green">Marks Open</span>
+        {% endif %}
+      {% endif %}
+    </p>
+  </div>
+  <div class="flex-row">
+    <form method="get" class="filter-bar">
+      <div class="form-group">
+        <label for="id_term" class="form-label">Term</label>
+        <select id="id_term" name="term" class="form-select">
+          {% for t in terms %}
+            <option value="{{ t.public_id }}" {% if selected_term and selected_term.id == t.id %}selected{% endif %}>{{ t.name }} ({{ t.academic_year.year }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="id_class_id" class="form-label">Class</label>
+        <select id="id_class_id" name="class_id" class="form-select">
+          {% for c in classes %}
+            <option value="{{ c.public_id }}" {% if selected_class and selected_class.id == c.id %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-secondary btn-sm">Load Class</button>
+    </form>
+    {% if selected_term %}
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="toggle_marks_lock">
+        <input type="hidden" name="term" value="{{ selected_term.public_id }}">
+        {% if selected_class %}<input type="hidden" name="class_id" value="{{ selected_class.public_id }}">{% endif %}
+        <button type="submit" class="btn btn-secondary btn-sm">
+          {% if selected_term.marks_locked %}Unlock Term Marks{% else %}Lock Term Marks{% endif %}
+        </button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid-4 mb-3">
+  <div class="card">
+    <p class="kicker">Submitted for Review</p>
+    <p class="stat-value">{{ status_counts.submitted }}</p>
+    <span class="status-text status-amber">Awaiting Approval</span>
+  </div>
+  <div class="card">
+    <p class="kicker">Approved</p>
+    <p class="stat-value">{{ status_counts.approved }}</p>
+    <span class="status-text status-green">Ready to Release</span>
+  </div>
+  <div class="card">
+    <p class="kicker">Released to Parents</p>
+    <p class="stat-value">{{ status_counts.released }}</p>
+    <span class="status-text status-green">Live on Parent Portal</span>
+  </div>
+  <div class="card">
+    <p class="kicker">Total Term Reports</p>
+    <p class="stat-value">{{ status_counts.total }}</p>
+    <span class="muted-text">Tracked this term</span>
+  </div>
+</div>
+
+{% if selected_class and selected_term %}
+  <div class="card mb-3">
+    <div class="flex-between mb-2">
+      <div>
+        <h3 class="card-title mb-0">{{ selected_class.name }} — Report Cards ({{ selected_term.name }})</h3>
+        <p class="muted-text mb-0">Add Headmistress comments, preview official PDFs, and approve or release to the Parent Portal.</p>
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="bulk_release_class">
+        <input type="hidden" name="term" value="{{ selected_term.public_id }}">
+        <input type="hidden" name="class_id" value="{{ selected_class.public_id }}">
+        <button type="submit" class="btn btn-primary btn-sm">Release All {{ selected_class.name }} Reports</button>
+      </form>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Learner</th>
+            <th>Avg % / Attendance</th>
+            <th>Teacher Comment</th>
+            <th>Headmistress Comment &amp; Action</th>
+            <th>Status &amp; PDF</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in report_rows %}
+            {% with s=row.student r=row.report sum=row.summary %}
+              <tr>
+                <td>
+                  <strong>{{ s.full_name }}</strong>
+                  <br><span class="meta-line font-mono">{{ s.student_number }}</span>
+                  <br><span class="meta-line">Conduct: {{ r.conduct_grade }} &middot; Effort: {{ r.effort_grade }}</span>
+                </td>
+                <td class="tabular-nums">
+                  {% if sum.overall_average is not None %}
+                    <strong>{{ sum.overall_average }}%</strong> ({{ sum.overall_grade }})
+                  {% else %}
+                    <span class="muted-text">No marks yet</span>
+                  {% endif %}
+                  <br><span class="meta-line">Attendance: {{ sum.attendance.attendance_rate }}%</span>
+                </td>
+                <td>{{ r.class_teacher_comment|default:"No teacher comment yet." }}</td>
+                <td>
+                  <form method="post" class="form-stack">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_single_report">
+                    <input type="hidden" name="report_id" value="{{ r.public_id }}">
+                    <input type="hidden" name="term" value="{{ selected_term.public_id }}">
+                    <input type="hidden" name="class_id" value="{{ selected_class.public_id }}">
+                    <textarea
+                      name="headmistress_comment"
+                      rows="2"
+                      class="form-textarea"
+                      placeholder="Headmistress remark..."
+                      aria-label="Headmistress comment for {{ s.full_name }}"
+                    >{{ r.headmistress_comment }}</textarea>
+                    <div class="flex-row">
+                      <button type="submit" name="workflow" value="save" class="btn btn-secondary btn-sm">Save</button>
+                      <button type="submit" name="workflow" value="approve" class="btn btn-secondary btn-sm">Approve</button>
+                      {% if r.status == 'released' %}
+                        <button type="submit" name="workflow" value="unrelease" class="btn btn-secondary btn-sm">Hold Back</button>
+                      {% else %}
+                        <button type="submit" name="workflow" value="release" class="btn btn-primary btn-sm">Release</button>
+                      {% endif %}
+                    </div>
+                  </form>
+                </td>
+                <td>
+                  {% if r.status == 'released' %}
+                    <span class="status-text status-green">Released</span>
+                  {% elif r.status == 'approved' %}
+                    <span class="status-text status-green">Approved</span>
+                  {% elif r.status == 'submitted' %}
+                    <span class="status-text status-amber">Submitted</span>
+                  {% else %}
+                    <span class="status-text status-amber">Draft</span>
+                  {% endif %}
+                  <div class="mt-1">
+                    <a href="{% url 'academics:staff_report_pdf' r.public_id %}" class="btn btn-secondary btn-sm">Official PDF</a>
+                  </div>
+                </td>
+              </tr>
+            {% endwith %}
+          {% empty %}
+            <tr><td colspan="5" class="muted-text">No active learners in {{ selected_class.name }}.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endif %}
+
+{% if primary_scale %}
+  <div class="card">
+    <h3 class="card-title">Configurable Grading Scale — {{ primary_scale.name }}</h3>
+    <p class="muted-text">Adjust percentage thresholds, symbols, and descriptors used on all generated report cards.</p>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Min %</th>
+            <th>Max %</th>
+            <th>Grade</th>
+            <th>Descriptor</th>
+            <th>Update</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for band in scale_bands %}
+            <tr>
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_band">
+                <input type="hidden" name="band_id" value="{{ band.id }}">
+                {% if selected_term %}<input type="hidden" name="term" value="{{ selected_term.public_id }}">{% endif %}
+                {% if selected_class %}<input type="hidden" name="class_id" value="{{ selected_class.public_id }}">{% endif %}
+                <td><input type="number" step="0.01" name="min_percentage" value="{{ band.min_percentage }}" class="form-input" aria-label="Min percentage for {{ band.grade_symbol }}"></td>
+                <td><input type="number" step="0.01" name="max_percentage" value="{{ band.max_percentage }}" class="form-input" aria-label="Max percentage for {{ band.grade_symbol }}"></td>
+                <td><input type="text" name="grade_symbol" value="{{ band.grade_symbol }}" maxlength="8" class="form-input" aria-label="Grade symbol"></td>
+                <td><input type="text" name="remark" value="{{ band.remark }}" maxlength="80" class="form-input" aria-label="Remark for {{ band.grade_symbol }}"></td>
+                <td><button type="submit" class="btn btn-secondary btn-sm">Save Band</button></td>
+              </form>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Create Teacher Account{% endblock %}
+{% block portal_body %}
+<div class="card" style="max-width:760px">
+  <h2 class="card-title">Create Teacher Account</h2>
+  <p class="muted-text">Add the teacher's account details and an optional profile photo for their portal.</p>
+  <form method="post" enctype="multipart/form-data" class="form-stack">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="form-group">
+        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<p class="form-help mb-0">{{ field.help_text }}</p>{% endif %}
+        {% for error in field.errors %}<p class="form-errors">{{ error }}</p>{% endfor %}
+      </div>
+    {% endfor %}
+    {% if form.non_field_errors %}
+      <div class="form-errors">{{ form.non_field_errors }}</div>
+    {% endif %}
+    <div class="flex-row">
+      <button type="submit" class="btn btn-primary">Create Teacher Account</button>
+      <a href="{% url 'school:admin_dashboard' %}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

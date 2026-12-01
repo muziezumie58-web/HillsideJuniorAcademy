@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ album.title }} — Gallery — {{ school_profile.school_name }}{% endblock %}
+{% block meta_description %}{{ album.description|default:album.title }}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="meta-line mb-1">
+      <a href="{% url 'cms:gallery_list' %}" class="nav-link">&larr; Back to Gallery</a>
+      <span aria-hidden="true">&middot;</span>
+      <time datetime="{{ album.event_date|date:'Y-m-d' }}">{{ album.event_date|date:"d M Y" }}</time>
+      <span aria-hidden="true">&middot;</span>
+      <span>{{ album.get_visibility_display }}</span>
+    </p>
+    <h1>{{ album.title }}</h1>
+    {% if album.description %}
+      <p class="hero-lead mb-0">{{ album.description }}</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    {% if album.video_url %}
+      <div class="embed-box mb-3">
+        <iframe src="{{ album.video_url }}" title="{{ album.title }} video" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+    {% endif %}
+
+    <div class="grid-3">
+      {% for photo in photos %}
+        <button
+          type="button"
+          class="gallery-photo-btn"
+          data-lightbox-src="{{ photo.image_url }}"
+          data-lightbox-caption="{{ photo.caption|default:album.title }}"
+        >
+          <img src="{{ photo.image_url }}" alt="{{ photo.caption|default:album.title }}" loading="lazy">
+          {% if photo.caption %}
+            <div class="gallery-caption">{{ photo.caption }}</div>
+          {% endif %}
+        </button>
+      {% empty %}
+        <p class="muted-text">No photographs have been added to this album yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<div id="gallery-lightbox" class="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Photo lightbox">
+  <div class="lightbox-inner">
+    <div class="lightbox-media">
+      <img id="lightbox-img" src="" alt="Expanded album photo">
+    </div>
+    <div class="lightbox-bar">
+      <p id="lightbox-caption" class="mb-0"></p>
+      <div class="flex-row">
+        <button type="button" id="lightbox-prev" class="btn btn-secondary btn-sm">Previous</button>
+        <button type="button" id="lightbox-next" class="btn btn-secondary btn-sm">Next</button>
+        <button type="button" id="lightbox-close" class="btn btn-primary btn-sm">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

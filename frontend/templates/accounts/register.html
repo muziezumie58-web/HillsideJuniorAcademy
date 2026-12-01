@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Parent Registration — {{ school_profile.school_name }}{% endblock %}
+
+{% block content %}
+<section class="auth-page">
+  <div class="container-narrow">
+    <div class="auth-card">
+      <p class="kicker">Parent &amp; Guardian Account</p>
+      <h1>Create Parent Account</h1>
+      <p class="muted-text">Register to verify your email, link your child securely with a school-issued code, or submit an online admission application.</p>
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-error" role="alert">
+          <div>{{ form.non_field_errors }}</div>
+        </div>
+      {% endif %}
+
+      <form method="post" action="{% url 'accounts:register' %}" class="form-stack mt-2" data-prevent-double-submit>
+        {% csrf_token %}
+        <div class="hp-field" aria-hidden="true">
+          <label for="{{ form.website_url.id_for_label }}">Leave blank</label>
+          {{ form.website_url }}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.full_name.id_for_label }}" class="form-label">Full Name</label>
+          {{ form.full_name }}
+          {{ form.full_name.errors }}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.email.id_for_label }}" class="form-label">Email Address</label>
+          {{ form.email }}
+          {{ form.email.errors }}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.phone.id_for_label }}" class="form-label">Mobile / WhatsApp Number</label>
+          {{ form.phone }}
+          <span class="form-help">Zimbabwe format, e.g. +263 77 123 4567</span>
+          {{ form.phone.errors }}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.password1.id_for_label }}" class="form-label">{{ form.password1.label }}</label>
+          {{ form.password1 }}
+          <span class="form-help">Minimum 10 characters, including uppercase, lowercase, number, and symbol.</span>
+          {{ form.password1.errors }}
+        </div>
+
+        <div class="form-group">
+          <label for="{{ form.password2.id_for_label }}" class="form-label">{{ form.password2.label }}</label>
+          {{ form.password2 }}
+          {{ form.password2.errors }}
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-row">
+            {{ form.data_consent_accepted }}
+            <span>{{ form.data_consent_accepted.label }}</span>
+          </label>
+          {{ form.data_consent_accepted.errors }}
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Create Account &amp; Send Verification Link</button>
+      </form>
+
+      <p class="muted-text mt-3">
+        Already registered? <a href="{% url 'accounts:login' %}" class="nav-link">Sign in here</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

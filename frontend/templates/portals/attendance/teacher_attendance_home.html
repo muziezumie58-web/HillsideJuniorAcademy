@@ -1,0 +1,39 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Daily Attendance Registers{% endblock %}
+
+{% block portal_body %}
+<div class="flex-between mb-3">
+  <div>
+    <h2 class="mb-0">Daily Attendance Registers</h2>
+    <p class="muted-text mb-0">Select an assigned class below to mark or update attendance for {{ today|date:"l, d M Y" }}.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  {% for row in class_rows %}
+    <article class="card">
+      <div class="flex-between mb-2">
+        <div>
+          <p class="kicker mb-1">{{ row.school_class.grade_level.name }} &middot; {{ row.school_class.academic_year.year }}</p>
+          <h3 class="card-title mb-0">{{ row.school_class.name }}</h3>
+        </div>
+        {% if row.active_count > 0 and row.marked_today >= row.active_count %}
+          <span class="status-text status-green">Marked Today</span>
+        {% else %}
+          <span class="status-text status-amber">Pending Today</span>
+        {% endif %}
+      </div>
+      <p class="muted-text mb-2">
+        {{ row.active_count }} active learner{{ row.active_count|pluralize }} &middot;
+        {{ row.marked_today }} recorded today
+      </p>
+      <a href="{% url 'attendance:teacher_register' row.school_class.public_id %}" class="btn btn-primary btn-sm">Open Today's Register</a>
+    </article>
+  {% empty %}
+    <div class="card">
+      <p class="muted-text mb-0">You have no assigned classes for attendance registers.</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

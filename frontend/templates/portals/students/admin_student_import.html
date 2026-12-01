@@ -1,0 +1,74 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Import Students from Excel{% endblock %}
+
+{% block portal_body %}
+<div class="flex-between mb-3">
+  <div>
+    <h2 class="mb-0">Import Students from Excel</h2>
+    <p class="muted-text mb-0">Upload the student workbook to validate and preview every row before importing.</p>
+  </div>
+  <a href="{% url 'students:admin_student_list' %}" class="btn btn-secondary btn-sm">Back to Directory</a>
+</div>
+
+<div class="card mb-3">
+  <h3 class="card-title">Excel template</h3>
+  <p class="muted-text">Use the exact headers in the blank template. The Instructions sheet explains required fields and accepted values.</p>
+  <a href="{% url 'students:admin_student_import_template' %}" class="btn btn-secondary btn-sm">Download blank template</a>
+</div>
+
+<div class="card mb-3">
+  <h3 class="card-title">Upload student records</h3>
+  <p class="muted-text">
+    Required columns include admission number, first and last name, date of birth (YYYY-MM-DD), gender, grade, year of admission,
+    status, Guardian 1 details, and emergency contact. Use a grade name such as “Grade 2”; it is matched to the active current-year class.
+    Guardian 2 is created when its details are provided. Medical notes are encrypted when saved.
+    Imports support up to 500 rows. No records are saved until you review and confirm the complete preview.
+  </p>
+  <form method="post" enctype="multipart/form-data" class="form-stack">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="form-group">
+      <label for="{{ form.workbook.id_for_label }}" class="form-label">{{ form.workbook.label }}</label>
+      {{ form.workbook }}
+      <span class="form-help">.xlsx files only, maximum 5 MB.</span>
+      {{ form.workbook.errors }}
+    </div>
+    <div class="flex-row">
+      <button type="submit" class="btn btn-primary">Validate and Preview</button>
+      <a href="{% url 'students:admin_student_list' %}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+
+{% if import_errors %}
+  <div class="card mb-3" role="alert">
+    <h3 class="card-title">No students were imported</h3>
+    <p class="muted-text">Fix the errors in the workbook and upload it again. All rows are validated before import.</p>
+    <ul>
+      {% for row_error in import_errors %}
+        <li><strong>{% if row_error.row != '-' %}Excel row {% endif %}{{ row_error.row }}:</strong> {{ row_error.messages|join:" " }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}
+
+{% if preview_rows %}
+  <div class="card table-wrap">
+    <h3>Row preview</h3>
+    <table class="data-table">
+      <thead><tr><th>Excel row</th><th>Admission No.</th><th>Student</th><th>Grade / Class</th><th>Status</th><th>Guardian 1</th><th>Guardian 2</th><th>Validation</th></tr></thead>
+      <tbody>
+        {% for row in preview_rows %}
+          <tr>
+            <td>{{ row.row }}</td><td>{{ row.admission_number }}</td><td>{{ row.name }}</td>
+            <td>{{ row.grade }}{% if row.class_name %}<br><span class="muted-text">{{ row.class_name }}</span>{% endif %}</td>
+            <td>{{ row.status }}</td><td>{{ row.guardian1 }}</td><td>{{ row.guardian2 }}</td>
+            <td>{% if row.errors %}<span class="status-text status-red">Errors: {{ row.errors|join:" " }}</span>{% else %}<span class="status-text status-green">Valid</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+{% endblock %}

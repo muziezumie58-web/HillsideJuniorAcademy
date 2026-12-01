@@ -1,0 +1,123 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Inquiries, Tours &amp; High School Waitlist{% endblock %}
+
+{% block portal_body %}
+<section class="card mb-3">
+  <h2 class="card-title">Website Contact Messages</h2>
+  <div class="table-wrap mt-2">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Sender</th>
+          <th>Subject &amp; Message</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for msg in contact_messages %}
+          <tr>
+            <td class="tabular-nums">{{ msg.created_at|date:"d M Y H:i" }}</td>
+            <td>
+              <strong>{{ msg.sender_name }}</strong><br>
+              <span class="meta-line">{{ msg.sender_email }}{% if msg.sender_phone %} &middot; {{ msg.sender_phone }}{% endif %}</span>
+            </td>
+            <td>
+              <strong>{{ msg.subject }}</strong><br>
+              <span class="muted-text">{{ msg.message }}</span>
+            </td>
+            <td>
+              {% if msg.is_read %}
+                <span class="status-text status-green">Read</span>
+              {% else %}
+                <form method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="mark_read_id" value="{{ msg.public_id }}">
+                  <button type="submit" class="btn btn-secondary btn-sm">Mark Read</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="muted-text">No contact messages received yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="tours" class="card mb-3">
+  <h2 class="card-title">School Tour Bookings</h2>
+  <div class="table-wrap mt-2">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Preferred Visit</th>
+          <th>Parent &amp; Contact</th>
+          <th>Child &amp; Grade</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tour in tour_bookings %}
+          <tr>
+            <td class="tabular-nums"><strong>{{ tour.preferred_date|date:"d M Y" }}</strong><br><span class="meta-line">{{ tour.preferred_time }}</span></td>
+            <td>
+              <strong>{{ tour.parent_name }}</strong><br>
+              <span class="meta-line">{{ tour.email }} &middot; {{ tour.phone }}</span>
+            </td>
+            <td>{{ tour.child_name }} ({{ tour.target_grade }})</td>
+            <td>
+              <form method="post" class="flex-row">
+                {% csrf_token %}
+                <input type="hidden" name="tour_id" value="{{ tour.public_id }}">
+                <select name="tour_status" class="form-select" aria-label="Tour status for {{ tour.parent_name }}">
+                  {% for key, label in tour_statuses %}
+                    <option value="{{ key }}" {% if tour.status == key %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-secondary btn-sm">Update</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="muted-text">No tour bookings submitted yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="high-school" class="card">
+  <h2 class="card-title">Hillside High School Priority Waitlist</h2>
+  <div class="table-wrap mt-2">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Submitted</th>
+          <th>Parent</th>
+          <th>Learner</th>
+          <th>Current Grade</th>
+          <th>Target Form</th>
+          <th class="tabular-nums">Year</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in high_school_entries %}
+          <tr>
+            <td class="tabular-nums">{{ item.created_at|date:"d M Y" }}</td>
+            <td><strong>{{ item.parent_name }}</strong><br><span class="meta-line">{{ item.email }} &middot; {{ item.phone }}</span></td>
+            <td>{{ item.child_name }}</td>
+            <td>{{ item.current_grade }}</td>
+            <td><strong>{{ item.target_form }}</strong></td>
+            <td class="tabular-nums">{{ item.intended_year }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="muted-text">No high school waitlist entries yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

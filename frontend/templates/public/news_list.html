@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}News &amp; Public Notices — {{ school_profile.school_name }}{% endblock %}
+{% block meta_description %}Latest school news, public parent notices, academic milestones, and sports updates from Hillside Junior Academy.{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="kicker mb-1">School Updates</p>
+    <h1>News &amp; Public Notices</h1>
+    <p class="hero-lead mb-0">Official announcements, term highlights, and community stories from Hillside Junior Academy.</p>
+  </div>
+</section>
+
+<nav class="subnav-strip" aria-label="News and Calendar sections">
+  <div class="container">
+    <div class="subnav-list">
+      <a href="{% url 'cms:news_list' %}" class="subnav-link is-active">News &amp; Notices</a>
+      <a href="{% url 'cms:events_calendar' %}" class="subnav-link">Events &amp; Term Calendar</a>
+      <a href="{% url 'newsletter:archive' %}" class="subnav-link">Newsletter Archive</a>
+      <a href="{% url 'cms:downloads' %}" class="subnav-link">Downloads &amp; Forms</a>
+    </div>
+  </div>
+</nav>
+
+<section class="section">
+  <div class="container">
+    <div class="filter-tabs mb-3" role="navigation" aria-label="Filter news by category">
+      <a href="{% url 'cms:news_list' %}" class="filter-tab {% if not selected_category %}is-active{% endif %}">All Posts</a>
+      {% for key, label in categories %}
+        <a href="?category={{ key }}" class="filter-tab {% if selected_category == key %}is-active{% endif %}">{{ label }}</a>
+      {% endfor %}
+    </div>
+
+    <div class="grid-3">
+      {% for post in page_obj %}
+        <article class="media-card">
+          <div class="media-thumb">
+            {% if post.image_url %}
+              <img src="{{ post.image_url }}" alt="{{ post.title }}" loading="lazy">
+            {% else %}
+              <div class="media-fallback">{{ post.get_category_display }}</div>
+            {% endif %}
+          </div>
+          <div class="media-card-body">
+            <p class="meta-line mb-0">
+              <span>{{ post.get_category_display }}</span>
+              <span aria-hidden="true">&middot;</span>
+              <time datetime="{{ post.published_at|date:'Y-m-d' }}">{{ post.published_at|date:"d M Y" }}</time>
+            </p>
+            <h2 class="card-title mb-0"><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h2>
+            <p class="muted-text mb-0">{{ post.summary }}</p>
+            <div class="media-card-footer">
+              <a href="{{ post.get_absolute_url }}" class="btn btn-secondary btn-sm">Read Full Story</a>
+            </div>
+          </div>
+        </article>
+      {% empty %}
+        <p class="muted-text">No posts found in this category.</p>
+      {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+      <nav class="pagination" aria-label="News pagination">
+        {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}" class="btn btn-secondary btn-sm">Previous</a>
+        {% endif %}
+        <span class="muted-text">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}" class="btn btn-secondary btn-sm">Next</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

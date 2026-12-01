@@ -1,0 +1,50 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Staff Records{% endblock %}
+
+{% block portal_body %}
+<div class="flex-between mb-3">
+  <div>
+    <p class="kicker">People &amp; Employment</p>
+    <h2 class="mb-0">Staff Records</h2>
+  </div>
+  <a href="{% url 'staff:staff_create' %}" class="btn btn-primary">Add Staff Record</a>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Employee No.</th>
+          <th>Position</th>
+          <th>Department</th>
+          <th>Monthly Salary</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for profile in staff_profiles %}
+          <tr>
+            <td>{{ profile.user.full_name }}<br><span class="muted-text">{{ profile.user.email }}</span></td>
+            <td>{{ profile.employee_number }}</td>
+            <td>{{ profile.job_title }}</td>
+            <td>{{ profile.department|default:"—" }}</td>
+            <td>{{ profile.salary_currency }} {{ profile.monthly_salary|floatformat:2 }}</td>
+            <td>{% if profile.is_active %}<span class="status-text status-green">Active</span>{% else %}<span class="muted-text">Inactive</span>{% endif %}</td>
+            <td><a href="{% url 'staff:staff_edit' profile.pk %}" class="btn btn-secondary btn-sm">Edit</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="muted-text">No staff records have been added.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="flex-row mt-2">
+  <a href="{% url 'staff:payroll_list' %}" class="btn btn-secondary">Manage Payroll</a>
+</div>
+{% endblock %}

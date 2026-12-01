@@ -1,0 +1,138 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Student Directory{% endblock %}
+
+{% block portal_body %}
+<div class="flex-between mb-3">
+  <div>
+    <h2 class="mb-0">Student Directory</h2>
+    <p class="muted-text mb-0">{{ total_matching }} learner record{{ total_matching|pluralize }} matching current filters.</p>
+  </div>
+  <div class="flex-row">
+    <a href="{% url 'students:admin_student_export_csv' %}?q={{ filters.q|urlencode }}&amp;class_id={{ filters.class_id|urlencode }}&amp;status={{ filters.status|urlencode }}" class="btn btn-secondary btn-sm">Export Filtered CSV</a>
+    {% if can_edit %}
+      <a href="{% url 'students:admin_student_import_excel' %}" class="btn btn-secondary btn-sm">Import Students from Excel</a>
+      <a href="{% url 'students:admin_student_create' %}" class="btn btn-primary btn-sm">Enroll New Student</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card mb-3">
+  <form method="get" class="filter-bar">
+    <div class="form-group">
+      <label for="id_q" class="form-label">Search Name or Number</label>
+      <input id="id_q" type="search" name="q" value="{{ filters.q }}" class="form-input" placeholder="e.g. Moyo or HJA-2026">
+    </div>
+    <div class="form-group">
+      <label for="id_class_id" class="form-label">Class / Stream</label>
+      <select id="id_class_id" name="class_id" class="form-select">
+        <option value="">All Classes</option>
+        {% for sc in classes %}
+          <option value="{{ sc.public_id }}" {% if filters.class_id == sc.public_id|stringformat:"s" %}selected{% endif %}>
+            {{ sc.name }} ({{ sc.academic_year.year }})
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="id_status" class="form-label">Status</label>
+      <select id="id_status" name="status" class="form-select">
+        <option value="">All Statuses</option>
+        {% for code, label in status_choices %}
+          <option value="{{ code }}" {% if filters.status == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="flex-row">
+      <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
+      <a href="{% url 'students:admin_student_list' %}" class="btn btn-secondary btn-sm">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Student No.</th>
+          <th>Full Name</th>
+          <th>Class / Grade</th>
+          <th>Status</th>
+          <th>Health &amp; Consent</th>
+          <th>Primary Guardian</th>
+          <th>Profile</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for student in page_obj %}
+          <tr>
+            <td class="font-mono">{{ student.student_number }}</td>
+            <td>
+              <strong>{{ student.full_name }}</strong>
+              <br><span class="meta-line">DOB {{ student.date_of_birth|date:"d M Y" }}</span>
+            </td>
+            <td>
+              {% if student.current_class %}
+                {{ student.current_class.name }}
+                <br><span class="meta-line">{{ student.current_class.grade_level.name }}</span>
+              {% else %}
+                <span class="muted-text">Unassigned</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if student.enrollment_status == 'active' %}
+                <span class="status-text status-green">{{ student.get_enrollment_status_display }}</span>
+              {% elif student.enrollment_status == 'graduated' %}
+                <span class="status-text status-amber">{{ student.get_enrollment_status_display }}</span>
+              {% else %}
+                <span class="status-text status-red">{{ student.get_enrollment_status_display }}</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if student.has_medical_alert %}
+                <span class="status-text status-amber">Medical Alert</span>
+              {% else %}
+                <span class="muted-text">No Alerts</span>
+              {% endif %}
+              <br>
+              <span class="meta-line">Photo: {% if student.photo_consent %}Consented{% else %}No{% endif %}</span>
+            </td>
+            <td>
+              {% with first_g=student.guardians.all.0 %}
+                {% if first_g %}
+                  {{ first_g.full_name }}
+                  <br><span class="meta-line">{{ first_g.phone }}</span>
+                {% else %}
+                  <span class="muted-text">None listed</span>
+                {% endif %}
+              {% endwith %}
+            </td>
+            <td>
+              <a href="{% url 'students:admin_student_detail' student.public_id %}" class="btn btn-secondary btn-sm">
+                {% if can_edit %}Manage{% else %}View{% endif %}
+              </a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7" class="muted-text">No student records match your filters.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page_obj.has_other_pages %}
+    <nav class="pagination" aria-label="Student directory pages">
+      {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}&amp;q={{ filters.q|urlencode }}&amp;class_id={{ filters.class_id|urlencode }}&amp;status={{ filters.status|urlencode }}" class="btn btn-secondary btn-sm">Previous</a>
+      {% endif %}
+      <span class="muted-text">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}&amp;q={{ filters.q|urlencode }}&amp;class_id={{ filters.class_id|urlencode }}&amp;status={{ filters.status|urlencode }}" class="btn btn-secondary btn-sm">Next</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+</div>
+{% endblock %}

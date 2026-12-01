@@ -1,0 +1,74 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Headmistress Oversight Portal{% endblock %}
+
+{% block portal_body %}
+<div class="grid-4 mb-3">
+  <div class="card">
+    <p class="kicker">Active Students</p>
+    <p class="stat-value">{{ stats.active_students }}</p>
+    <a href="{% url 'students:admin_student_list' %}" class="nav-link">View Directory &rarr;</a>
+  </div>
+  <div class="card">
+    <p class="kicker">Active Classes</p>
+    <p class="stat-value">{{ stats.active_classes }}</p>
+    <a href="{% url 'students:admin_classes' %}" class="nav-link">Classes Overview &rarr;</a>
+  </div>
+  <div class="card">
+    <p class="kicker">Medical Alerts</p>
+    <p class="stat-value">{{ stats.medical_alert_students }}</p>
+    <span class="muted-text">Pastoral &amp; allergy notes</span>
+  </div>
+  <div class="card">
+    <p class="kicker">Term Reports Pending</p>
+    <p class="stat-value">{{ stats.submitted_reports }}</p>
+    <a href="{% url 'academics:admin_overview' %}" class="nav-link">Review &amp; Release ({{ stats.released_reports }} released) &rarr;</a>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <h2 class="card-title">Headmistress Oversight Shortcuts</h2>
+  <div class="flex-row mt-2">
+    <a href="{% url 'academics:admin_overview' %}" class="btn btn-primary btn-sm">Review &amp; Approve Report Cards</a>
+    <a href="{% url 'attendance:admin_overview' %}" class="btn btn-secondary btn-sm">Daily Attendance Oversight</a>
+    <a href="{% url 'students:admin_student_list' %}" class="btn btn-secondary btn-sm">Student Directory</a>
+    <a href="{% url 'cms:admin_inbox' %}" class="btn btn-secondary btn-sm">Inquiries &amp; Tours</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="flex-between mb-2">
+    <div>
+      <h2 class="mb-0">Security &amp; Governance Audit Trail</h2>
+      <p class="muted-text mb-0">Read-only oversight of logins, student records, CSV exports, and permission checks.</p>
+    </div>
+    <a href="{% url 'audit:log_list' %}" class="btn btn-primary btn-sm">Open Audit Explorer</a>
+  </div>
+  <div class="table-wrap mt-2">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Action</th>
+          <th>Actor</th>
+          <th>Summary</th>
+          <th>IP Address</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in recent_audit_logs %}
+          <tr>
+            <td class="tabular-nums">{{ log.created_at|date:"d M Y H:i" }}</td>
+            <td>{{ log.get_action_display }}</td>
+            <td>{{ log.actor_email|default:"anonymous" }}</td>
+            <td>{{ log.summary }}</td>
+            <td class="font-mono">{{ log.ip_address|default:"—" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="muted-text">No audit events recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Temporary Error — Hillside Junior Academy{% endblock %}
+
+{% block content %}
+<section class="auth-page">
+  <div class="container-narrow">
+    <div class="auth-card">
+      <span class="status-text status-red mb-2">500 &middot; Server Error</span>
+      <h1>Something went wrong on our side</h1>
+      <p class="muted-text">Please try again in a moment, or contact the school office if the problem continues.</p>
+      <a href="/" class="btn btn-primary mt-2">Return to Home</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

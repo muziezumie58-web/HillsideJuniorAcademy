@@ -1,0 +1,51 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}My Linked Children{% endblock %}
+
+{% block portal_body %}
+<div class="flex-between mb-3">
+  <div>
+    <h2 class="mb-0">My Linked Children</h2>
+    <p class="muted-text mb-0">Profiles connected to your verified Hillside Parent account.</p>
+  </div>
+  <a href="{% url 'students:parent_link_child' %}" class="btn btn-primary btn-sm">Link a Child with Code</a>
+</div>
+
+<div class="grid-2">
+  {% for link in child_links %}
+    {% with student=link.student %}
+      <article class="card">
+        <div class="flex-between mb-2">
+          <div>
+            <p class="kicker mb-1">{{ student.student_number }}</p>
+            <h3 class="card-title mb-0">{{ student.full_name }}</h3>
+          </div>
+          <span class="status-text status-green">{{ student.get_enrollment_status_display }}</span>
+        </div>
+
+        <p class="muted-text mb-2">
+          {% if student.current_class %}
+            <strong>Class:</strong> {{ student.current_class.name }} ({{ student.current_class.grade_level.name }})
+            {% if student.current_class.class_teacher %}
+              <br><strong>Homeroom Teacher:</strong> {{ student.current_class.class_teacher.full_name }}
+            {% endif %}
+          {% else %}
+            <strong>Class:</strong> Placement pending
+          {% endif %}
+        </p>
+
+        <div class="flex-between mt-2">
+          <span class="meta-line">Relationship: {{ link.relationship }}</span>
+          <a href="{% url 'students:parent_child_detail' student.public_id %}" class="btn btn-primary btn-sm">Open Child Profile</a>
+        </div>
+      </article>
+    {% endwith %}
+  {% empty %}
+    <div class="card">
+      <h3 class="card-title">No Children Linked Yet</h3>
+      <p class="muted-text">Ask the Hillside office for your one-time parent linking code, then enter it below.</p>
+      <a href="{% url 'students:parent_link_child' %}" class="btn btn-primary btn-sm">Enter Link Code</a>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

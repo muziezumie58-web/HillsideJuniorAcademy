@@ -1,0 +1,57 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Review Student Import{% endblock %}
+
+{% block portal_body %}
+<div class="flex-between mb-3">
+  <div>
+    <h2 class="mb-0">Review Student Import</h2>
+    <p class="muted-text mb-0">Check every row before adding the students to the directory.</p>
+  </div>
+  <a href="{% url 'students:admin_student_import_excel' %}" class="btn btn-secondary btn-sm">Upload a different workbook</a>
+</div>
+
+{% if import_errors %}
+  <div class="card mb-3" role="alert">
+    <h3 class="card-title">Import stopped — no records were saved</h3>
+    <ul>
+      {% for row_error in import_errors %}
+        <li><strong>{% if row_error.row != '-' %}Excel row {% endif %}{{ row_error.row }}:</strong> {{ row_error.messages|join:" " }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+{% else %}
+  <div class="card mb-3">
+    <p class="mb-0"><strong>{{ preview_rows|length }}</strong> student row{{ preview_rows|length|pluralize }} passed validation. Medical notes and guardian details will be saved with the student records.</p>
+    <p class="muted-text mt-1 mb-0">This encrypted preview expires at {{ preview.expires_at|date:"d M Y, H:i" }}. Confirming imports all rows together.</p>
+  </div>
+{% endif %}
+
+<div class="card table-wrap mb-3">
+  <table class="data-table">
+    <thead><tr><th>Excel row</th><th>Admission No.</th><th>Student</th><th>Grade / Class</th><th>Status</th><th>Guardian 1</th><th>Guardian 2</th><th>Validation</th></tr></thead>
+    <tbody>
+      {% for row in preview_rows %}
+        <tr>
+          <td>{{ row.row }}</td><td>{{ row.admission_number }}</td><td>{{ row.name }}</td>
+          <td>{{ row.grade }}{% if row.class_name %}<br><span class="muted-text">{{ row.class_name }}</span>{% endif %}</td>
+          <td>{{ row.status }}</td><td>{{ row.guardian1 }}</td><td>{{ row.guardian2 }}</td>
+          <td>{% if row.errors %}<span class="status-text status-red">{{ row.errors|join:" " }}</span>{% else %}<span class="status-text status-green">Valid</span>{% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="8" class="muted-text">The preview contains no rows.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="flex-row">
+  {% if not import_errors %}
+    <form method="post" action="{% url 'students:admin_student_import_confirm' preview.public_id %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary">Confirm and Import All Rows</button>
+    </form>
+  {% endif %}
+  <a href="{% url 'students:admin_student_import_excel' %}" class="btn btn-secondary">Cancel Import</a>
+</div>
+{% endblock %}

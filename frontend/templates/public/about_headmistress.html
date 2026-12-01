@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if cms_page and cms_page.meta_title %}{{ cms_page.meta_title }}{% else %}Message from the Headmistress — {{ school_profile.school_name }}{% endif %}{% endblock %}
+{% block meta_description %}{% if cms_page and cms_page.meta_description %}{{ cms_page.meta_description }}{% endif %}{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="kicker mb-1">School Leadership</p>
+    <h1>{{ cms_page.title|default:"Message from the Headmistress" }}</h1>
+    <p class="hero-lead mb-0">{{ cms_page.subtitle|default:"Welcoming every child and family to Hillside Junior Academy." }}</p>
+  </div>
+</section>
+
+{% include "public/includes/about_subnav.html" with subnav="headmistress" %}
+{% include "public/includes/cms_blocks.html" %}
+
+<section class="section section-muted">
+  <div class="container">
+    <div class="card flex-between">
+      <div class="prose-block">
+        <h2>Visit Us in Person</h2>
+        <p class="muted-text mb-0">We welcome prospective families to tour classrooms during morning lessons and speak directly with our admissions office.</p>
+      </div>
+      <a href="{% url 'cms:admissions' %}#tour" class="btn btn-primary">Book a School Tour</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

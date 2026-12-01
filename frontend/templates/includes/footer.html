@@ -1,0 +1,82 @@
+{% load static %}
+<div id="cookie-notice-bar" class="cookie-notice" role="region" aria-label="Cookie notice">
+  <div class="container flex-between">
+    <p class="mb-0 muted-text">
+      We use essential cookies only for secure login and form protection.
+      <a href="{% url 'cms:cookie_notice' %}" class="nav-link">Read Cookie Notice</a>
+    </p>
+    <button type="button" id="cookie-notice-accept" class="btn btn-secondary btn-sm">Dismiss</button>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="flex-row mb-2">
+          <span class="footer-logo-wrap">
+            <img src="{% static 'images/logo bg.png' %}" alt="{{ school_profile.school_name }} logo" width="34" height="34">
+          </span>
+          <strong class="brand-name brand-name-inverse">{{ school_profile.school_name }}</strong>
+        </div>
+        <p class="footer-text">{{ school_profile.tagline }}</p>
+        <p class="footer-text">{{ school_profile.address }}, {{ school_profile.city }}, {{ school_profile.country }}</p>
+        <p class="footer-text">Tel: {{ school_profile.phone_primary }} &middot; <a href="mailto:{{ school_profile.email }}">{{ school_profile.email }}</a></p>
+      </div>
+
+      <div>
+        <h3 class="footer-heading">School</h3>
+        <ul class="footer-links">
+          <li><a href="{% url 'cms:about' %}">About Us</a></li>
+          <li><a href="{% url 'cms:academics' %}">Academics (Grades 1 – 7)</a></li>
+          <li><a href="{% url 'cms:high_school' %}">Hillside High School</a></li>
+          <li><a href="{% url 'cms:admissions' %}">Admissions &amp; Tour</a></li>
+          <li><a href="{% url 'cms:downloads' %}">Downloads &amp; Forms</a></li>
+          <li><a href="{% url 'cms:careers' %}">Careers &amp; Vacancies</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-heading">Community &amp; Portals</h3>
+        <ul class="footer-links">
+          <li><a href="{% url 'cms:news_list' %}">News &amp; Notices</a></li>
+          <li><a href="{% url 'cms:events_calendar' %}">Events &amp; Term Dates</a></li>
+          <li><a href="{% url 'cms:gallery_list' %}">Photo Gallery</a></li>
+          <li><a href="{% url 'newsletter:archive' %}">Newsletter Archive</a></li>
+          <li><a href="{% url 'cms:testimonials' %}">Testimonials</a></li>
+          <li><a href="{% url 'cms:faqs' %}">FAQs</a></li>
+          <li><a href="{% url 'accounts:login' %}">Parent Login</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="footer-heading">School Newsletter</h3>
+        <p class="footer-text">Receive term dates and school updates via email (double opt-in).</p>
+        <form method="post" action="{% url 'newsletter:subscribe' %}" class="footer-newsletter-form">
+          {% csrf_token %}
+          <input type="text" name="website_url" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <input type="hidden" name="consent_recorded" value="on">
+          <label for="footer-nl-name" class="sr-only">Full Name</label>
+          <input id="footer-nl-name" type="text" name="name" placeholder="Your name" class="footer-newsletter-input" required>
+          <label for="footer-nl-email" class="sr-only">Email Address</label>
+          <input id="footer-nl-email" type="email" name="email" placeholder="Email address" class="footer-newsletter-input" required>
+          <button type="submit" class="btn btn-secondary btn-sm">Subscribe</button>
+        </form>
+        <div class="mt-2 footer-text">
+          <a href="{% url 'cms:contact' %}">Contact &amp; Directions</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; {% now "Y" %} {{ school_profile.school_name }}. All rights reserved.</span>
+      <div class="flex-row">
+        <a href="{% url 'cms:privacy_policy' %}">Privacy Policy</a>
+        <span aria-hidden="true">&middot;</span>
+        <a href="{% url 'cms:terms_of_use' %}">Terms of Use</a>
+        <span aria-hidden="true">&middot;</span>
+        <a href="{% url 'cms:cookie_notice' %}">Cookie Notice</a>
+      </div>
+    </div>
+  </div>
+</footer>

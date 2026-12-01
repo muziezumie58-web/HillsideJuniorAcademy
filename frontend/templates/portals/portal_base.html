@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% block portal_heading %}Portal{% endblock %} — {{ school_profile.school_name }}{% endblock %}
+
+{% block shell %}
+<div class="portal-layout">
+  <aside class="portal-sidebar" aria-label="Portal navigation">
+    <a href="{% url 'public_home' %}" class="brand-link">
+      <img src="{% static 'images/logo bg.png' %}" alt="{{ school_profile.school_name }} logo" class="brand-logo" width="36" height="36">
+      <span class="brand-name">{{ school_profile.school_name }}</span>
+    </a>
+
+    <nav class="portal-nav">
+      <a href="{% url 'accounts:dashboard_redirect' %}" class="portal-nav-link {% if request.resolver_match.app_name == 'school' %}is-active{% endif %}">
+        Dashboard Overview
+      </a>
+
+      {% if request.user.role == 'parent' %}
+        <a href="{% url 'students:parent_children' %}" class="portal-nav-link {% if request.resolver_match.app_name == 'students' and request.resolver_match.url_name != 'parent_link_child' or request.resolver_match.app_name == 'attendance' or request.resolver_match.app_name == 'academics' %}is-active{% endif %}">
+          My Children &amp; Reports
+        </a>
+        <a href="{% url 'students:parent_link_child' %}" class="portal-nav-link {% if request.resolver_match.url_name == 'parent_link_child' %}is-active{% endif %}">
+          Link a Child
+        </a>
+      {% endif %}
+
+      {% if request.user.role == 'teacher' %}
+        <a href="{% url 'students:teacher_classes' %}" class="portal-nav-link {% if request.resolver_match.app_name == 'students' %}is-active{% endif %}">
+          My Classes &amp; Rosters
+        </a>
+        <a href="{% url 'attendance:teacher_home' %}" class="portal-nav-link {% if request.resolver_match.app_name == 'attendance' %}is-active{% endif %}">
+          Attendance Registers
+        </a>
+        <a href="{% url 'academics:teacher_home' %}" class="portal-nav-link {% if request.resolver_match.app_name == 'academics' %}is-active{% endif %}">
+          Marks &amp; Report Cards
+        </a>
+        <a href="{% url 'staff:payslip_list' %}" class="portal-nav-link {% if request.resolver_match.app_name == 'staff' %}is-active{% endif %}">
+          My Payslips
+        </a>
+      {% endif %}
+
+      {% if request.user.role == 'admin' or request.user.is_superuser %}
+        <a href="{% url 'finance:fee_structure_list' %}" class="portal-nav-link {% if request.resolver_match.app_name == 'finance' %}is-active{% endif %}">
+          Fees &amp; Finance
+        </a>
+        <a href="{% url 'staff:staff_list' %}" class="portal-nav-link {% if request.resolver_match.app_name == 'staff' %}is-active{% endif %}">
+          Staff &amp; Payroll
+        </a>
+        <a href="{% url 'staff:payslip_list' %}" class="portal-nav-link {% if request.resolver_match.url_name == 'payslip_list' %}is-active{% endif %}">
+          All Payslips
+        </a>
+        <a href="{% url 'students:admin_student_list' %}" class="portal-nav-link {% if request.resolver_match.url_name == 'admin_student_list' or request.resolver_match.url_name == 'admin_student_create' or request.resolver_match.url_name == 'admin_student_detail' %}is-active{% endif %}">
+          Students &amp; Linking
+        </a>
+        <a href="{% url 'accounts:admin_teacher_create' %}" class="portal-nav-link {% if request.resolver_match.url_name == 'admin_teacher_create' %}is-active{% endif %}">
+          Create Teacher Account
+        </a>
+        <a href="{% url 'students:admin_classes' %}" class="portal-nav-link {% if request.resolver_match.url_name == 'admin_classes' or request.resolver_match.url_name == 'admin_rollover' %}is-active{% endif %}">
+          Classes &amp; Rollover
+        </a>
+        <a href="{% url 'attendance:admin_overview' %}" class="portal-nav-link {% if request.resolver_match.app_name == 'attendance' %}is-active{% endif %}">
+          Attendance Oversight
+        </a>
+        <a href="{% url 'academics:admin_overview' %}" class="portal-nav-link {% if request.resolver_match.app_name == 'academics' %}is-active{% endif %}">
+          Academics &amp; Reports
+        </a>
+        <a href="{% url 'cms:admin_cms_overview' %}" class="portal-nav-link {% if request.resolver_match.app_name == 'cms' and request.resolver_match.url_name != 'admin_inbox' %}is-active{% endif %}">
+          Website &amp; CMS
+        </a>
+        <a href="{% url 'newsletter:admin_manage' %}" class="portal-nav-link {% if request.resolver_match.app_name == 'newsletter' %}is-active{% endif %}">
+          Newsletters &amp; Campaigns
+        </a>
+        <a href="{% url 'notifications:list' %}" class="portal-nav-link {% if request.resolver_match.app_name == 'notifications' %}is-active{% endif %}">
+          Notifications
+        </a>
+      {% endif %}
+
+      {% if request.user.role == 'headmistress' %}
+        <a href="{% url 'staff:payslip_list' %}" class="portal-nav-link {% if request.resolver_match.app_name == 'staff' %}is-active{% endif %}">
+          My Payslips
+        </a>
+        <a href="{% url 'students:admin_student_list' %}" class="portal-nav-link {% if request.resolver_match.url_name == 'admin_student_list' or request.resolver_match.url_name == 'admin_student_detail' %}is-active{% endif %}">
+          Student Directory
+        </a>
+        <a href="{% url 'students:admin_classes' %}" class="portal-nav-link {% if request.resolver_match.url_name == 'admin_classes' %}is-active{% endif %}">
+          Classes Overview
+        </a>
+        <a href="{% url 'attendance:admin_overview' %}" class="portal-nav-link {% if request.resolver_match.app_name == 'attendance' %}is-active{% endif %}">
+          Attendance Oversight
+        </a>
+        <a href="{% url 'academics:admin_overview' %}" class="portal-nav-link {% if request.resolver_match.app_name == 'academics' %}is-active{% endif %}">
+          Reports &amp; Approvals
+        </a>
+      {% endif %}
+
+      {% if request.user.role == 'admin' or request.user.role == 'headmistress' or request.user.is_superuser %}
+        <a href="{% url 'cms:admin_inbox' %}" class="portal-nav-link {% if request.resolver_match.url_name == 'admin_inbox' %}is-active{% endif %}">
+          Inquiries &amp; Tours
+        </a>
+        <a href="{% url 'audit:log_list' %}" class="portal-nav-link {% if request.resolver_match.app_name == 'audit' %}is-active{% endif %}">
+          Audit Log
+        </a>
+      {% endif %}
+
+      <a href="{% url 'accounts:profile' %}" class="portal-nav-link {% if request.resolver_match.url_name == 'profile' %}is-active{% endif %}">
+        Account &amp; 2FA Security
+      </a>
+
+      <a href="{% url 'public_home' %}" class="portal-nav-link">
+        Public Website
+      </a>
+    </nav>
+
+    <div class="mt-2">
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-secondary btn-block">Sign Out</button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="portal-main">
+    <header class="portal-topbar">
+      <div>
+        <h1 class="portal-topbar-title">{{ portal_title|default:school_profile.school_name }}</h1>
+        <p class="meta-line mb-0">
+          <span>{{ request.user.full_name }}</span>
+          <span aria-hidden="true">&middot;</span>
+          <span>{{ request.user.get_role_display }}</span>
+          {% if current_term %}
+            <span aria-hidden="true">&middot;</span>
+            <span>{{ current_term.name }}, {{ current_term.academic_year.year }}</span>
+          {% endif %}
+        </p>
+      </div>
+
+      <div class="flex-row">
+        <span class="status-text status-amber">DEMO &middot; Sample records</span>
+        {% if request.user.role == 'teacher' and request.user.profile_picture %}
+          <img src="{{ request.user.profile_picture.url }}" alt="{{ request.user.full_name }} profile picture" class="portal-profile-picture" width="40" height="40">
+        {% endif %}
+        {% if request.user.totp_enabled %}
+          <span class="status-text status-green">2FA Verified</span>
+        {% else %}
+          <span class="status-text status-amber">2FA Optional</span>
+        {% endif %}
+      </div>
+    </header>
+
+    <main id="main-content" class="portal-content">
+      {% include "includes/messages.html" %}
+      {% block portal_body %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

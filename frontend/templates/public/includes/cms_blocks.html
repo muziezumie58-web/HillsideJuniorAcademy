@@ -1,0 +1,86 @@
+{% load static %}
+{% if cms_page %}
+  {% for block in cms_page.blocks.all %}
+    {% if block.is_active %}
+      {% if block.block_type == 'hero' %}
+        <section class="section">
+          <div class="container">
+            <div class="hero-grid">
+              <div class="hero-copy">
+                {% if block.subheading %}<p class="kicker">{{ block.subheading }}</p>{% endif %}
+                <h2>{{ block.heading }}</h2>
+                {% if block.body %}<p class="hero-lead">{{ block.body|linebreaksbr }}</p>{% endif %}
+                {% if block.cta_label and block.cta_url %}
+                  <div class="hero-cta-row">
+                    <a href="{{ block.cta_url }}" class="btn btn-primary">{{ block.cta_label }}</a>
+                  </div>
+                {% endif %}
+              </div>
+              {% if block.resolved_image_url %}
+                <div class="hero-media">
+                  <img src="{{ block.resolved_image_url }}" alt="{{ block.heading }}" loading="lazy">
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </section>
+      {% elif block.block_type == 'cta' %}
+        <section class="section section-muted">
+          <div class="container flex-between">
+            <div class="prose-block">
+              {% if block.subheading %}<p class="kicker mb-1">{{ block.subheading }}</p>{% endif %}
+              {% if block.heading %}<h2>{{ block.heading }}</h2>{% endif %}
+              {% if block.body %}<p class="mb-0">{{ block.body|linebreaksbr }}</p>{% endif %}
+            </div>
+            {% if block.cta_label and block.cta_url %}
+              <a href="{{ block.cta_url }}" class="btn btn-primary">{{ block.cta_label }}</a>
+            {% endif %}
+          </div>
+        </section>
+      {% elif block.block_type == 'video_embed' and block.video_url %}
+        <section class="section">
+          <div class="container">
+            {% if block.heading %}<h2>{{ block.heading }}</h2>{% endif %}
+            {% if block.body %}<p class="prose-block muted-text">{{ block.body|linebreaksbr }}</p>{% endif %}
+            <div class="embed-box mt-2">
+              <iframe src="{{ block.video_url }}" title="{{ block.heading|default:'School Video' }}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+          </div>
+        </section>
+      {% else %}
+        <section class="section">
+          <div class="container">
+            {% if block.resolved_image_url %}
+              <div class="hero-grid">
+                <div class="hero-copy">
+                  {% if block.subheading %}<p class="kicker mb-1">{{ block.subheading }}</p>{% endif %}
+                  {% if block.heading %}<h2>{{ block.heading }}</h2>{% endif %}
+                  {% if block.body %}<div class="prose-block"><p>{{ block.body|linebreaksbr }}</p></div>{% endif %}
+                  {% if block.cta_label and block.cta_url %}
+                    <div class="mt-2">
+                      <a href="{{ block.cta_url }}" class="btn btn-secondary">{{ block.cta_label }}</a>
+                    </div>
+                  {% endif %}
+                </div>
+                <div class="hero-media">
+                  <img src="{{ block.resolved_image_url }}" alt="{{ block.heading|default:school_profile.school_name }}" loading="lazy">
+                </div>
+              </div>
+            {% else %}
+              <div class="card">
+                {% if block.subheading %}<p class="kicker mb-1">{{ block.subheading }}</p>{% endif %}
+                {% if block.heading %}<h2>{{ block.heading }}</h2>{% endif %}
+                {% if block.body %}<div class="prose-block"><p>{{ block.body|linebreaksbr }}</p></div>{% endif %}
+                {% if block.cta_label and block.cta_url %}
+                  <div class="mt-2">
+                    <a href="{{ block.cta_url }}" class="btn btn-secondary">{{ block.cta_label }}</a>
+                  </div>
+                {% endif %}
+              </div>
+            {% endif %}
+          </div>
+        </section>
+      {% endif %}
+    {% endif %}
+  {% endfor %}
+{% endif %}

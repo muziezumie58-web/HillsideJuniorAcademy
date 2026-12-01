@@ -1,0 +1,77 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Payroll Run{% endblock %}
+
+{% block portal_body %}
+<div class="flex-between mb-3">
+  <div>
+    <p class="kicker">Confidential · {{ payroll_run.currency }}</p>
+    <h2 class="mb-0">{{ payroll_run.year }}-{{ payroll_run.month|stringformat:"02d" }} Payroll</h2>
+    <p class="meta-line">Status: {{ payroll_run.get_status_display }} · Net total: {{ payroll_run.currency }} {{ payroll_run.total_net_pay|floatformat:2 }}</p>
+  </div>
+  <a href="{% url 'staff:payroll_list' %}" class="btn btn-secondary">All Payroll Runs</a>
+</div>
+
+<div class="card mb-3">
+  <h3 class="card-title">Payslips in this Run</h3>
+  <div class="table-wrap mt-2">
+    <table class="data-table">
+      <thead>
+        <tr><th>Employee</th><th>Base</th><th>Allowances</th><th>Deductions</th><th>Net Pay</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for slip in payroll_run.items.all %}
+          <tr>
+            <td>{{ slip.staff_profile.user.full_name }} <span class="muted-text">({{ slip.staff_profile.employee_number }})</span></td>
+            <td>{{ payroll_run.currency }} {{ slip.base_salary|floatformat:2 }}</td>
+            <td>{{ payroll_run.currency }} {{ slip.allowances|floatformat:2 }}</td>
+            <td>{{ payroll_run.currency }} {{ slip.deductions|floatformat:2 }}</td>
+            <td>{{ payroll_run.currency }} {{ slip.net_pay|floatformat:2 }}</td>
+            <td><a href="{% url 'staff:payslip_pdf' slip.pk %}" class="btn btn-secondary btn-sm">Download PDF</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="muted-text">No payslips have been added to this run.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if payroll_run.status == 'draft' %}
+  <div class="grid-2">
+    <div class="card">
+      <h3 class="card-title">Add Employee Payslip</h3>
+      <p class="muted-text mt-1">Base salary is copied from the employee record. Enter approved allowances and total deductions.</p>
+      <form method="post" class="mt-2">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}
+          <div class="form-group mt-2">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary mt-2">Add Payslip</button>
+      </form>
+    </div>
+    <div class="card">
+      <h3 class="card-title">Approve Payroll</h3>
+      <p class="muted-text mt-1">Approval releases payslips to each employee. Confirm the amounts before continuing.</p>
+      <form method="post" action="{% url 'staff:payroll_approve' payroll_run.pk %}" class="mt-2">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary" {% if not payroll_run.items.exists %}disabled{% endif %}>Approve Run &amp; Release Payslips</button>
+      </form>
+    </div>
+  </div>
+{% elif payroll_run.status == 'approved' %}
+  <div class="card">
+    <h3 class="card-title">Record Payment</h3>
+    <p class="muted-text mt-1">Mark this run paid only after the payroll payments have been processed.</p>
+    <form method="post" action="{% url 'staff:payroll_mark_paid' payroll_run.pk %}" class="mt-2">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary">Mark Payroll as Paid</button>
+    </form>
+  </div>
+{% endif %}
+{% endblock %}

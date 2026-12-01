@@ -1,0 +1,86 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Register — {{ school_class.name }}{% endblock %}
+
+{% block portal_body %}
+<div class="flex-between mb-3">
+  <div>
+    <p class="kicker mb-1">{{ school_class.grade_level.name }} &middot; {% if current_term %}{{ current_term.name }}{% endif %}</p>
+    <h2 class="mb-0">{{ school_class.name }} Daily Register</h2>
+    <p class="muted-text mb-0">
+      Date: <strong>{{ selected_date|date:"l, d M Y" }}</strong>
+      {% if already_saved %}
+        &middot; <span class="status-text status-green">Register Saved</span>
+      {% else %}
+        &middot; <span class="status-text status-amber">Not Yet Saved</span>
+      {% endif %}
+    </p>
+  </div>
+  <div class="flex-row">
+    <form method="get" class="filter-bar">
+      <div class="form-group">
+        <label for="id_date" class="form-label">Register Date</label>
+        <input type="date" id="id_date" name="date" value="{{ selected_date|date:'Y-m-d' }}" class="form-input">
+      </div>
+      <button type="submit" class="btn btn-secondary btn-sm">Load Date</button>
+    </form>
+    <a href="{% url 'attendance:teacher_home' %}" class="btn btn-secondary btn-sm">All Registers</a>
+  </div>
+</div>
+
+<div class="card">
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="date" value="{{ selected_date|date:'Y-m-d' }}">
+
+    <div class="flex-between mb-2">
+      <p class="muted-text mb-0">Mark each learner Present, Late, Absent, or Excused and optionally add a brief pastoral note.</p>
+      <div class="flex-row">
+        <button type="submit" name="mark_all_present" value="1" class="btn btn-secondary btn-sm">Mark All Present</button>
+        <button type="submit" class="btn btn-primary btn-sm">Save Register</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Student No.</th>
+            <th>Learner</th>
+            <th>Status</th>
+            <th>Note / Reason (optional)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in roster_rows %}
+            <tr>
+              <td class="font-mono">{{ row.student.student_number }}</td>
+              <td><strong>{{ row.student.full_name }}</strong></td>
+              <td>
+                <select name="status_{{ row.student.public_id }}" class="form-select" aria-label="Status for {{ row.student.full_name }}">
+                  {% for val, label in status_choices %}
+                    <option value="{{ val }}" {% if row.status == val %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+              </td>
+              <td>
+                <input
+                  type="text"
+                  name="reason_{{ row.student.public_id }}"
+                  value="{{ row.reason }}"
+                  maxlength="255"
+                  placeholder="Optional note (e.g. Clinic visit)"
+                  class="form-input"
+                  aria-label="Reason for {{ row.student.full_name }}"
+                >
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="muted-text">No active learners enrolled in this class.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </form>
+</div>
+{% endblock %}

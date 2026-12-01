@@ -1,0 +1,51 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}My Classes &amp; Rosters{% endblock %}
+
+{% block portal_body %}
+<div class="mb-3">
+  <h2 class="mb-0">My Assigned Classes</h2>
+  <p class="muted-text mb-0">For student privacy, teachers only see classes where they serve as homeroom or subject teacher.</p>
+</div>
+
+<div class="grid-2">
+  {% for sc in assigned_classes %}
+    <article class="card">
+      <div class="flex-between mb-2">
+        <div>
+          <p class="kicker mb-1">{{ sc.grade_level.name }} &middot; {{ sc.academic_year.year }}</p>
+          <h3 class="card-title mb-0">{{ sc.name }}</h3>
+        </div>
+        {% if sc.class_teacher_id == request.user.id %}
+          <span class="status-text status-green">Class Teacher</span>
+        {% else %}
+          <span class="status-text status-amber">Subject Teacher</span>
+        {% endif %}
+      </div>
+
+      <p class="muted-text mb-2">
+        {% if sc.room_name %}<strong>Room:</strong> {{ sc.room_name }} &middot; {% endif %}
+        <strong>Learners:</strong> {{ sc.active_student_count }} / {{ sc.capacity }}
+      </p>
+
+      {% if sc.subject_assignments.all %}
+        <p class="meta-line mb-2">
+          <strong>Your Subjects:</strong>
+          {% for sa in sc.subject_assignments.all %}
+            {% if sa.teacher_id == request.user.id %}
+              <span>{{ sa.subject.name }}</span>
+            {% endif %}
+          {% endfor %}
+        </p>
+      {% endif %}
+
+      <a href="{% url 'students:teacher_class_roster' sc.public_id %}" class="btn btn-primary btn-sm">Open Class Roster</a>
+    </article>
+  {% empty %}
+    <div class="card">
+      <h3 class="card-title">No Classes Assigned</h3>
+      <p class="muted-text mb-0">Contact the School Office Administrator to assign your homeroom or subject streams.</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

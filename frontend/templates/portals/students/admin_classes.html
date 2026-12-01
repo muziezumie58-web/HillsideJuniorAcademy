@@ -1,0 +1,116 @@
+{% extends "portals/portal_base.html" %}
+
+{% block portal_heading %}Classes &amp; Teacher Assignments{% endblock %}
+
+{% block portal_body %}
+<div class="flex-between mb-3">
+  <div>
+    <h2 class="mb-0">Classes, Streams &amp; Teacher Assignments</h2>
+    <p class="muted-text mb-0">Supports Grades 1–7 streams now and Forms 1–6 subject teaching when High School opens.</p>
+  </div>
+  {% if can_edit %}
+    <a href="{% url 'students:admin_rollover' %}" class="btn btn-primary btn-sm">End-of-Year Class Rollover</a>
+  {% endif %}
+</div>
+
+<div class="card mb-3">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Class / Stream</th>
+          <th>Grade &amp; Year</th>
+          <th>Class Teacher</th>
+          <th>Enrollment / Capacity</th>
+          <th>Subject Assignments</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for sc in classes %}
+          <tr>
+            <td>
+              <strong>{{ sc.name }}</strong>
+              {% if sc.room_name %}<br><span class="meta-line">{{ sc.room_name }}</span>{% endif %}
+            </td>
+            <td>{{ sc.grade_level.name }} &middot; {{ sc.academic_year.year }}</td>
+            <td>{% if sc.class_teacher %}{{ sc.class_teacher.full_name }}{% else %}<span class="muted-text">Unassigned</span>{% endif %}</td>
+            <td class="tabular-nums">
+              {% with count=sc.active_student_count %}
+                {% if count >= sc.capacity %}
+                  <span class="status-text status-red">{{ count }} / {{ sc.capacity }} (Full)</span>
+                {% elif count >= 18 %}
+                  <span class="status-text status-amber">{{ count }} / {{ sc.capacity }}</span>
+                {% else %}
+                  <span class="status-text status-green">{{ count }} / {{ sc.capacity }}</span>
+                {% endif %}
+              {% endwith %}
+            </td>
+            <td>
+              {% for sa in sc.subject_assignments.all %}
+                <div class="flex-between mb-1">
+                  <span>{{ sa.subject.name }} ({% if sa.teacher %}{{ sa.teacher.full_name }}{% else %}TBA{% endif %})</span>
+                  {% if can_edit %}
+                    <form method="post">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="remove_assignment">
+                      <input type="hidden" name="assignment_id" value="{{ sa.public_id }}">
+                      <button type="submit" class="btn btn-secondary btn-sm">Remove</button>
+                    </form>
+                  {% endif %}
+                </div>
+              {% empty %}
+                <span class="muted-text">Homeroom curriculum</span>
+              {% endfor %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="muted-text">No classes created yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if can_edit %}
+  <div class="grid-2">
+    <div class="card">
+      <h3 class="card-title">Create New Class / Stream</h3>
+      <form method="post" class="form-stack">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create_class">
+        {% for field in class_form %}
+          {% if field.field.widget.input_type == 'checkbox' %}
+            <label class="checkbox-row" for="{{ field.id_for_label }}">
+              {{ field }}
+              <span>{{ field.label }}</span>
+            </label>
+          {% else %}
+            <div class="form-group">
+              <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+              {{ field }}
+              {{ field.errors }}
+            </div>
+          {% endif %}
+        {% endfor %}
+        <button type="submit" class="btn btn-primary btn-sm">Create Class</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">Assign Subject Teacher to Class</h3>
+      <form method="post" class="form-stack">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="assign_subject">
+        {% for field in assignment_form %}
+          <div class="form-group">
+            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+            {{ field }}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-secondary btn-sm">Save Subject Assignment</button>
+      </form>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

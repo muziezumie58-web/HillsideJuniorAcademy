@@ -1,0 +1,12 @@
+<nav class="subnav-strip" aria-label="About Us sections">
+  <div class="container">
+    <div class="subnav-list">
+      <a href="{% url 'cms:about' %}" class="subnav-link {% if subnav == 'overview' %}is-active{% endif %}">Overview</a>
+      <a href="{% url 'cms:about_story' %}" class="subnav-link {% if subnav == 'story' %}is-active{% endif %}">Story, Vision &amp; Mission</a>
+      <a href="{% url 'cms:about_headmistress' %}" class="subnav-link {% if subnav == 'headmistress' %}is-active{% endif %}">Headmistress Message</a>
+      <a href="{% url 'cms:about_team' %}" class="subnav-link {% if subnav == 'team' %}is-active{% endif %}">Meet the Team</a>
+      <a href="{% url 'cms:about_ethos' %}" class="subnav-link {% if subnav == 'ethos' %}is-active{% endif %}">Ethos &amp; Safeguarding</a>
+      <a href="{% url 'cms:about_facilities' %}" class="subnav-link {% if subnav == 'facilities' %}is-active{% endif %}">Facilities</a>
+    </div>
+  </div>
+</nav>
